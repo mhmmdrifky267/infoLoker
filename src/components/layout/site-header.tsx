@@ -18,8 +18,8 @@ export function SiteHeader() {
         </nav>
 
         <div className="header-actions">
-          <Link className="text-link" href="#masuk">Masuk</Link>
-          <Link className="button button--small button--accent" href="#daftar">
+          <Link className="text-link" href="/masuk">Masuk</Link>
+          <Link className="button button--small button--accent" href="/daftar">
             Buat Akun
           </Link>
         </div>

@@ -26,7 +26,7 @@
    - Dilarang membuat tampilan generik penuh gradasi ungu/biru mengambang atau kartu seragam tanpa hierarki informasi.
    - Ikuti standar tipografi, warna editorial Indonesia, kepadatan informasi tinggi namun bersih, dan komponen interaktif sesuai `DESIGN_SYSTEM.md`.
 5. **Verifikasi Kode:** Setelah setiap perubahan kode, jalankan `npm run lint` dan `npm run build` (atau `npx tsc --noEmit`) untuk memastikan tidak ada error tipe maupun build.
-6. **Kredensial Supabase:** Simpan URL dan anon key di `.env.local` sesuai `.env.example`. Jangan commit `.env.local` atau service-role key. Aktifkan RLS pada setiap tabel yang dapat diakses aplikasi.
+6. **Kredensial Supabase:** Simpan URL dan publishable key di `.env.local` sesuai `.env.example`. Jangan commit `.env.local` atau secret/service-role key. Aktifkan RLS pada setiap tabel yang dapat diakses aplikasi.
 
 ## 4. Struktur Direktori Standar
 ```text

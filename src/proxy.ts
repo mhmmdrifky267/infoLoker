@@ -1,10 +1,12 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getSupabasePublicConfig } from "@/lib/supabase/config";
 
 /**
  * CSP berbasis nonce per-request (menggantikan 'unsafe-inline' untuk script).
  * Konsekuensi: halaman dirender dinamis (lihat `connection()` di root layout).
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV === "development";
 
@@ -26,7 +28,38 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  let response = NextResponse.next({ request: { headers: requestHeaders } });
+
+  const supabaseConfig = getSupabasePublicConfig();
+  if (supabaseConfig) {
+    const supabase = createServerClient(
+      supabaseConfig.url,
+      supabaseConfig.publishableKey,
+      {
+        cookies: {
+          getAll() {
+            return request.cookies.getAll();
+          },
+          setAll(cookiesToSet, cacheHeaders) {
+            cookiesToSet.forEach(({ name, value }) => {
+              request.cookies.set(name, value);
+            });
+            requestHeaders.set("cookie", request.cookies.toString());
+            response = NextResponse.next({ request: { headers: requestHeaders } });
+            cookiesToSet.forEach(({ name, value, options }) => {
+              response.cookies.set(name, value, options);
+            });
+            Object.entries(cacheHeaders).forEach(([name, value]) => {
+              response.headers.set(name, value);
+            });
+          },
+        },
+      },
+    );
+
+    await supabase.auth.getClaims();
+  }
+
   response.headers.set("Content-Security-Policy", csp);
   return response;
 }

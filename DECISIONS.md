@@ -69,8 +69,9 @@
 - **Keputusan:** Menggunakan Supabase Auth dan PostgreSQL; Next.js SSR memakai `@supabase/ssr` dengan cookie. Tabel profil menerapkan RLS berbasis `auth.uid()`. Konfigurasi URL dan anon key disediakan melalui environment; aplikasi tidak memakai service-role key untuk alur ini.
 - **Alasan:** Menyediakan auth/email confirmation dan PostgreSQL terkelola tanpa membuat sistem password dan session sendiri. RLS menjaga batas kepemilikan data jika query dilakukan melalui klien anon yang dibatasi.
 - **Konsekuensi:** Fitur persisten memerlukan proyek Supabase, konfigurasi redirect/email, serta penerapan migrasi SQL. Kredensial project tidak disimpan di repository. File CV pada tahap berikutnya wajib berada di private storage dan hanya diakses melalui server yang memverifikasi kepemilikan.
-- **Status implementasi:** Keputusan dan dokumentasi disiapkan pada `2026-12-10`; implementasi auth/profil menyusul dalam commit terpisah.
+- **Status implementasi:** Registrasi, login, callback verifikasi email, dan refresh sesi SSR diimplementasikan pada `2026-12-10`. Profil dan RLS schema dicatat sebagai commit/tahap terpisah.
 
 ## Log Perubahan Dependensi
 - `2026-12-10`: Inisialisasi proyek dengan Next.js `16.5.1`, React `19.3.1`, Tailwind CSS `4.3.3`, TypeScript `^5`.
 - `2026-12-10`: Tambah devDependency `@tailwindcss/turbopack@4.3.5` (loader Tailwind untuk Turbopack, sesuai dokumentasi Next.js 16), `eslint@^9`, `eslint-config-next@16.5.1`, `@types/*`. Tanpa dependensi runtime tambahan.
+- `2026-12-10`: Tambah `@supabase/ssr` dan `@supabase/supabase-js` untuk Supabase Auth SSR dengan cookie dan PostgreSQL melalui publishable key serta RLS.

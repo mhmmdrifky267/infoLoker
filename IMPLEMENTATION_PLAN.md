@@ -40,8 +40,9 @@ Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/bu
 - [x] Indikator keamanan serta pelaporan
 
 ## Tahap 4 - Autentikasi dan Pelamar
-- [ ] Registrasi dan login
-- [ ] Supabase Auth dan RLS profile schema
+- [x] Registrasi dan login
+- [x] Supabase Auth dan SSR cookie session foundation
+- [ ] RLS profile schema
 - [ ] Profil pelamar
 - [ ] CV vault dengan validasi, pemindaian, enkripsi, dan signed download
 - [ ] Lamaran dan screening questions
