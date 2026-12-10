@@ -30,8 +30,8 @@ docker compose -f compose.cv-scanner.yml up --build -d
 docker compose -f compose.cv-scanner.yml logs -f cv-scanner clamav
 ```
 
-Worker hanya menandai file `CLEAN` setelah validasi PDF/checksum dan jawaban bersih eksplisit dari
-ClamAV. Jika Docker, kredensial, atau engine belum siap, file tetap `PENDING_SCAN` dan tidak dapat
+Worker menunggu ClamAV siap beserta database tandatangannya, lalu hanya menandai file `CLEAN` setelah
+validasi PDF/checksum dan jawaban bersih eksplisit dari ClamAV. Jika Docker, kredensial, atau engine belum siap, file tetap `PENDING_SCAN` dan tidak dapat
 diunduh/dilampirkan. ClamAV memperbarui database signature melalui internet, tetapi isi CV dipindai
 di jaringan Docker internal dan tidak diunggah ke layanan pemindaian pihak ketiga. Jangan pernah
 memasukkan `.env.scanner` atau service-role key ke repository, image, browser, atau chat.

@@ -18,7 +18,8 @@ services:
       CLAMAV_HOST: clamav
       CLAMAV_PORT: "3310"
     depends_on:
-      - clamav
+      clamav:
+        condition: service_healthy
 
 volumes:
   clamav-signatures:
