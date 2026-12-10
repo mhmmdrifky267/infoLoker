@@ -95,6 +95,12 @@
 - **Konsekuensi:** Migrasi `companies` dan verifikasi dokumen manual menjadi prasyarat sebelum lowongan real dipublikasikan. Data legalitas asli tidak disimpan; hanya SHA-256 digit NIB/NPWP yang tersimpan. Tabel `companies` belum mencakup bucket dokumen legalitas atau workflow moderator pada tahap ini.
 - **Status implementasi:** Registrasi dan dashboard perusahaan dasar dibuat pada `2026-12-11`; migrasi SQL dan pengujian Supabase menyusul penerapan.
 
+## ADR-017: Dokumen Verifikasi Perusahaan dalam Private Quarantine (Task 5.2)
+- **Konteks:** Perusahaan memerlukan upload dokumen legalitas sebelum status verifikasi dapat ditinjau, tetapi pemilik tidak boleh mengendalikan hasil moderasi.
+- **Keputusan:** Menyimpan dokumen PDF sampai 5 MB pada bucket private `company-verification`, dengan metadata nama terenkripsi, checksum, jenis dokumen, dan status `PENDING`/`APPROVED`/`REJECTED`. RLS owner hanya mengizinkan pembacaan dan penghapusan dokumen yang masih pending.
+- **Konsekuensi:** Pemilik dapat mengunggah bukti legalitas tetapi tidak dapat menyetujui dokumen atau mengubah status perusahaan sendiri. Tinjauan dan akses admin memerlukan worker/service-role terotorisasi yang terpisah; belum ada dashboard admin pada tahap ini.
+- **Status implementasi:** UI dan migrasi antrean dokumen dibuat pada `2026-12-11`; penerapan migrasi dan pengujian storage menyusul.
+
 ## Log Perubahan Dependensi
 - `2026-12-10`: Inisialisasi proyek dengan Next.js `16.5.1`, React `19.3.1`, Tailwind CSS `4.3.3`, TypeScript `^5`.
 - `2026-12-10`: Tambah devDependency `@tailwindcss/turbopack@4.3.5` (loader Tailwind untuk Turbopack, sesuai dokumentasi Next.js 16), `eslint@^9`, `eslint-config-next@16.5.1`, `@types/*`. Tanpa dependensi runtime tambahan.

@@ -6,6 +6,8 @@ export type AuditAction =
   | "UPLOAD_CV"
   | "DELETE_CV"
   | "APPLY_JOB"
+  | "UPLOAD_COMPANY_DOCUMENT"
+  | "DELETE_COMPANY_DOCUMENT"
   | "VERIFY_COMPANY"
   | "FLAG_JOB";
 

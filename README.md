@@ -56,6 +56,12 @@ pemilik akun, RLS kepemilikan, dan status awal `UNVERIFIED`. NIB/NPWP disimpan s
 angka saja; nilai asli tidak disimpan. Verifikasi tetap manual dan tidak boleh dinaikkan oleh pemilik
 melalui publishable key/RLS.
 
+Verifikasi dokumen perusahaan memerlukan
+`supabase/migrations/20261211020000_create_company_verification.sql`. Migrasi ini membuat bucket private
+`company-verification` dan tabel dokumen dengan status review `PENDING`. Pemilik dapat unggah/hapus
+dokumen pending, tetapi hanya moderator tepercaya dengan service-role credential yang boleh menyetujui
+atau menolak dokumen dan mengubah `verification_tier` perusahaan.
+
 Perintah lain: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 Font (Newsreader, Plus Jakarta Sans, JetBrains Mono) diambil dari Google Fonts saat build, jadi mesin build perlu akses internet.

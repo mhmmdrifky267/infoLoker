@@ -56,7 +56,9 @@ Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/bu
 ## Tahap 5 - Employer dan Admin
 - [ ] Jalankan migrasi perusahaan dan uji registrasi employer
 - [x] Registrasi perusahaan dasar dengan status UNVERIFIED dan NIB/NPWP sebagai hash
-- [ ] Verifikasi dokumen dan status moderasi
+- [ ] Terapkan migrasi dokumen verifikasi dan uji antrean private
+- [x] Upload dokumen legalitas PDF private; status review PENDING dan tidak dapat disetujui pemilik
+- [ ] Workflow moderator untuk APPROVED/REJECTED dan perubahan tier perusahaan
 - [ ] Manajemen lowongan
 - [ ] Review pelamar
 - [ ] Moderasi, laporan, dan audit log

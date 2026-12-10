@@ -79,6 +79,21 @@ export type CompanyRow = {
   updated_at: string;
 };
 
+export type CompanyVerificationDocumentRow = {
+  id: string;
+  company_id: string;
+  document_type: string;
+  storage_key: string;
+  original_filename_encrypted: string;
+  mime_type: string;
+  file_size: number;
+  checksum_sha256: string;
+  review_status: string;
+  review_note: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+};
+
 export interface Database {
   public: {
     Tables: {
@@ -217,6 +232,30 @@ export interface Database {
           verification_tier?: string;
           verified_at?: string | null;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      company_verification_documents: {
+        Row: CompanyVerificationDocumentRow;
+        Insert: {
+          id?: string;
+          company_id: string;
+          document_type: string;
+          storage_key: string;
+          original_filename_encrypted: string;
+          mime_type: string;
+          file_size: number;
+          checksum_sha256: string;
+          review_status?: string;
+          review_note?: string | null;
+          reviewed_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          document_type?: string;
+          review_status?: string;
+          review_note?: string | null;
+          reviewed_at?: string | null;
         };
         Relationships: [];
       };

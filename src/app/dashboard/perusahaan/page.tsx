@@ -75,7 +75,7 @@ export default async function CompanyDashboardPage() {
                 <span>02 / VERIFIKASI</span>
                 <h2>Menunggu tinjauan</h2>
                 <p>Status awal selalu UNVERIFIED. Dokumen dan moderasi belum mengubah status secara otomatis.</p>
-                <span className="company-coming">Verifikasi dokumen segera</span>
+                <Link href="/dashboard/perusahaan/verifikasi">Unggah dokumen →</Link>
               </article>
               <article>
                 <span>03 / LOWONGAN</span>

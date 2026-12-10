@@ -2268,6 +2268,178 @@ h1, h2, h3 {
 }
 .company-coming { color: var(--color-ink-soft); }
 
+.company-verification-page {
+  min-height: calc(100dvh - 78px);
+  border-top: 1px solid var(--color-rule);
+  background: #fff;
+  padding-block: 32px 72px;
+}
+
+.verification-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 28px;
+  align-items: start;
+  margin-top: 24px;
+}
+
+.verification-list {
+  min-width: 0;
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper);
+}
+
+.verification-list > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-rule);
+  padding: 16px 18px;
+}
+
+.verification-list > header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.verification-list > header > span {
+  color: var(--color-ink-soft);
+  font-size: 9px;
+}
+
+.verification-empty {
+  display: grid;
+  justify-items: center;
+  padding: 48px 20px;
+  text-align: center;
+}
+
+.verification-empty > span,
+.verification-document__mark {
+  display: grid;
+  width: 42px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid #c8d6cc;
+  background: #f0f5f1;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.verification-empty h3 { margin: 14px 0 4px; font-size: 20px; }
+.verification-empty p {
+  max-width: 410px;
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: 10px;
+}
+
+.verification-document {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+  border-bottom: 1px solid var(--color-rule);
+  background: white;
+  padding: 14px 16px;
+}
+
+.verification-document:last-child { border-bottom: 0; }
+.verification-document__mark { width: 36px; height: 42px; }
+.verification-document > div { display: grid; min-width: 0; gap: 3px; }
+.verification-document > div strong {
+  overflow: hidden;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.verification-document > div span,
+.verification-document > div p {
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: 9px;
+}
+
+.verification-status {
+  border: 1px solid #e4d4b8;
+  background: #fbf7ed;
+  padding: 5px 7px;
+  color: #76520e;
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.verification-status--approved {
+  border-color: #b9cbbf;
+  background: #eef5f0;
+  color: var(--color-accent);
+}
+
+.verification-status--rejected {
+  border-color: #e2b8ad;
+  background: #fcf1ee;
+  color: #8c3324;
+}
+
+.verification-document form { margin: 0; }
+.verification-document button {
+  border: 0;
+  background: transparent;
+  color: #8c3324;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.verification-upload {
+  display: grid;
+  gap: 12px;
+  border: 1px solid #c8d6cc;
+  background: #f0f5f1;
+  padding: 18px;
+}
+
+.verification-upload h2 { margin: 0; font-size: 21px; }
+.verification-upload > p {
+  margin: -4px 0 0;
+  color: var(--color-ink-soft);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.verification-upload form { display: grid; gap: 10px; }
+.verification-upload label { display: grid; gap: 6px; }
+.verification-upload label > span {
+  font-size: 10px;
+  font-weight: 800;
+}
+.verification-upload select,
+.verification-upload input {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--color-rule);
+  background: white;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 10px;
+}
+
+.verification-notice {
+  display: grid;
+  gap: 5px;
+  border-top: 1px solid #c8d6cc;
+  padding-top: 12px;
+}
+.verification-notice strong { color: var(--color-accent); font-size: 10px; }
+.verification-notice p {
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: 9px;
+  line-height: 1.6;
+}
+
 .application-list {
   display: grid;
   border: 1px solid var(--color-rule);
@@ -2492,6 +2664,8 @@ h1, h2, h3 {
   .company-heading h1,
   .company-dashboard-heading h1 { font-size: 36px; }
   .company-dashboard-grid { grid-template-columns: 1fr; }
+  .verification-layout { grid-template-columns: 1fr; }
+  .verification-upload { order: -1; }
 }
 
 @media (max-width: 420px) {
@@ -2507,6 +2681,11 @@ h1, h2, h3 {
   .apply-form header h1 { font-size: 31px; }
   .apply-form__row { grid-template-columns: 1fr; }
   .company-form__row { grid-template-columns: 1fr; }
+  .verification-document {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+  }
+  .verification-status { grid-column: 2; justify-self: start; }
+  .verification-document form { grid-column: 3; grid-row: 1; }
 }
 
 .cv-page {
