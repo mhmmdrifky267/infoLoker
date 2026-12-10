@@ -60,6 +60,25 @@ export type ApplicationRow = {
   updated_at: string;
 };
 
+export type CompanyRow = {
+  id: string;
+  owner_user_id: string;
+  name: string;
+  slug: string;
+  entity_type: string;
+  industry_code: string;
+  city_name: string;
+  province_name: string;
+  website_url: string | null;
+  address: string | null;
+  nib_hash: string | null;
+  npwp_hash: string | null;
+  verification_tier: string;
+  verified_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export interface Database {
   public: {
     Tables: {
@@ -160,6 +179,43 @@ export interface Database {
         };
         Update: {
           status?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      companies: {
+        Row: CompanyRow;
+        Insert: {
+          id?: string;
+          owner_user_id: string;
+          name: string;
+          slug: string;
+          entity_type: string;
+          industry_code: string;
+          city_name: string;
+          province_name: string;
+          website_url?: string | null;
+          address?: string | null;
+          nib_hash?: string | null;
+          npwp_hash?: string | null;
+          verification_tier?: string;
+          verified_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          name?: string;
+          slug?: string;
+          entity_type?: string;
+          industry_code?: string;
+          city_name?: string;
+          province_name?: string;
+          website_url?: string | null;
+          address?: string | null;
+          nib_hash?: string | null;
+          npwp_hash?: string | null;
+          verification_tier?: string;
+          verified_at?: string | null;
           updated_at?: string;
         };
         Relationships: [];

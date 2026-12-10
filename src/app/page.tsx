@@ -189,7 +189,7 @@ export default function HomePage() {
             </div>
             <div className="employer-card__action">
               <p>Pasang lowongan dengan proses verifikasi dokumen dan moderasi yang transparan.</p>
-              <Link className="button button--paper" href="#pasang-lowongan">Daftarkan Perusahaan <span>→</span></Link>
+              <Link className="button button--paper" href="/perusahaan/daftar">Daftarkan Perusahaan <span>→</span></Link>
             </div>
           </div>
         </section>

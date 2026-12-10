@@ -89,6 +89,12 @@
 - **Konsekuensi:** Lamaran yang dibuat di tahap ini jelas berlabel demo dan tidak boleh dipresentasikan sebagai lamaran real. Migrasi aplikasi harus diterapkan sebelum fitur aktif. Modul HRD dan perusahaan real harus diperkenalkan setelah tabel lowongan nyata tersedia.
 - **Status implementasi:** Implementasi aplikasi, pencegahan duplikat, dan riwayat pelamar dibuat pada `2026-12-11`; pengujian Supabase terhadap migrasi menyusul penerapan SQL.
 
+## ADR-016: Registrasi Pemberi Kerja dengan Verifikasi Manual (Task 5.1)
+- **Konteks:** Pemberi kerja memerlukan identitas perusahaan sebelum manajemen lowongan dan review pelamar dapat dijalankan, tetapi status verifikasi tidak boleh ditentukan sendiri oleh pemilik akun.
+- **Keputusan:** Menyimpan satu profil perusahaan per pemilik dengan `UNVERIFIED` sebagai status awal. Nama, jenis badan usaha, industri, kota/provinsi, situs resmi, alamat, dan hash NIB/NPWP disimpan melalui Server Action. RLS membatasi pembacaan dan perubahan profil kepada pemilik; policy insert/update mencegah pemilik menyetel status terverifikasi atau tanggal verifikasi.
+- **Konsekuensi:** Migrasi `companies` dan verifikasi dokumen manual menjadi prasyarat sebelum lowongan real dipublikasikan. Data legalitas asli tidak disimpan; hanya SHA-256 digit NIB/NPWP yang tersimpan. Tabel `companies` belum mencakup bucket dokumen legalitas atau workflow moderator pada tahap ini.
+- **Status implementasi:** Registrasi dan dashboard perusahaan dasar dibuat pada `2026-12-11`; migrasi SQL dan pengujian Supabase menyusul penerapan.
+
 ## Log Perubahan Dependensi
 - `2026-12-10`: Inisialisasi proyek dengan Next.js `16.5.1`, React `19.3.1`, Tailwind CSS `4.3.3`, TypeScript `^5`.
 - `2026-12-10`: Tambah devDependency `@tailwindcss/turbopack@4.3.5` (loader Tailwind untuk Turbopack, sesuai dokumentasi Next.js 16), `eslint@^9`, `eslint-config-next@16.5.1`, `@types/*`. Tanpa dependensi runtime tambahan.

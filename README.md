@@ -50,6 +50,12 @@ Untuk menguji lamaran, terapkan
 tabel lamaran, RLS kepemilikan, pencegahan duplikat, dan aksi audit `APPLY_JOB`. Lamaran pada tahap ini
 menggunakan snapshot lowongan dummy dan harus tetap diberi label sebagai lamaran contoh.
 
+Pendaftaran pemberi kerja membutuhkan
+`supabase/migrations/20261211010000_create_companies.sql`. Migrasi ini membuat profil perusahaan milik
+pemilik akun, RLS kepemilikan, dan status awal `UNVERIFIED`. NIB/NPWP disimpan sebagai SHA-256 dari
+angka saja; nilai asli tidak disimpan. Verifikasi tetap manual dan tidak boleh dinaikkan oleh pemilik
+melalui publishable key/RLS.
+
 Perintah lain: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 Font (Newsreader, Plus Jakarta Sans, JetBrains Mono) diambil dari Google Fonts saat build, jadi mesin build perlu akses internet.

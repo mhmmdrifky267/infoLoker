@@ -54,7 +54,8 @@ Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/bu
 - [x] Application tracker dengan status awal SUBMITTED dan riwayat pelamar
 
 ## Tahap 5 - Employer dan Admin
-- [ ] Registrasi perusahaan
+- [ ] Jalankan migrasi perusahaan dan uji registrasi employer
+- [x] Registrasi perusahaan dasar dengan status UNVERIFIED dan NIB/NPWP sebagai hash
 - [ ] Verifikasi dokumen dan status moderasi
 - [ ] Manajemen lowongan
 - [ ] Review pelamar
