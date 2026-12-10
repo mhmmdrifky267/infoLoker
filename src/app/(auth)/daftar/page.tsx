@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { signUp } from "@/app/auth/actions";
+import { resendSignupConfirmation, signUp } from "@/app/auth/actions";
 import { SiteHeader } from "@/components/layout/site-header";
 
 export const metadata: Metadata = { title: "Buat akun pencari kerja" };
@@ -12,11 +12,19 @@ const errorMessages: Record<string, string> = {
   "invalid-input": "Periksa kembali email dan kata sandi. Kata sandi minimal 12 karakter.",
   "password-mismatch": "Konfirmasi kata sandi belum sama.",
   "signup-failed": "Pendaftaran belum berhasil. Periksa input dan coba lagi.",
+  "verification-expired": "Tautan verifikasi kedaluwarsa atau sudah digunakan. Minta tautan baru di bawah dan buka email terbaru.",
+  "verification-failed": "Verifikasi email gagal. Coba kirim ulang tautan verifikasi.",
+  "resend-failed": "Email verifikasi belum dapat dikirim ulang. Periksa alamat email dan coba lagi beberapa saat.",
 };
 
 export default async function SignUpPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const errorMessage = params.error ? errorMessages[params.error] : undefined;
+  const showResendForm =
+    params.notice === "check-email" ||
+    params.error === "verification-expired" ||
+    params.error === "verification-failed" ||
+    params.error === "resend-failed";
 
   return (
     <>
@@ -29,7 +37,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Searc
           {errorMessage && <p className="auth-message auth-message--error" role="alert">{errorMessage}</p>}
           {params.notice === "check-email" && (
             <p className="auth-message auth-message--success" role="status">
-              Cek email Anda untuk menyelesaikan verifikasi akun.
+              Jika akun masih menunggu verifikasi, cek email untuk tautan terbaru. Gunakan hanya tautan paling baru dan buka sekali.
             </p>
           )}
           <form action={signUp} className="auth-form">
@@ -48,6 +56,18 @@ export default async function SignUpPage({ searchParams }: { searchParams: Searc
             </label>
             <button className="button button--accent" type="submit">Buat Akun</button>
           </form>
+          {showResendForm && (
+            <form action={resendSignupConfirmation} className="auth-form auth-form--resend">
+              <p className="auth-card__intro">
+                Tautan kedaluwarsa atau belum menerima email? Minta tautan verifikasi baru.
+              </p>
+              <label>
+                <span>Email akun</span>
+                <input autoComplete="email" name="email" required type="email" maxLength={320} />
+              </label>
+              <button className="button button--outline" type="submit">Kirim Ulang Verifikasi</button>
+            </form>
+          )}
           <p className="auth-card__switch">Sudah punya akun? <Link href="/masuk">Masuk</Link></p>
           <p className="auth-card__privacy">Kami tidak meminta KTP, KK, atau data perbankan untuk membuat akun.</p>
         </section>

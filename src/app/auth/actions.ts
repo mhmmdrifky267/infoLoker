@@ -44,6 +44,32 @@ export async function signUp(formData: FormData): Promise<void> {
   redirect("/dashboard/pelamar");
 }
 
+export async function resendSignupConfirmation(formData: FormData): Promise<void> {
+  const email = normalizeEmail(readString(formData, "email"));
+
+  if (!getSupabasePublicConfig()) {
+    redirect("/daftar?error=configuration");
+  }
+  if (!isValidEmail(email)) {
+    redirect("/daftar?error=invalid-input");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: {
+      emailRedirectTo: new URL("/auth/callback", getSiteUrl()).toString(),
+    },
+  });
+
+  if (error) {
+    redirect("/daftar?error=resend-failed");
+  }
+
+  redirect("/daftar?notice=check-email");
+}
+
 export async function signIn(formData: FormData): Promise<void> {
   const email = normalizeEmail(readString(formData, "email"));
   const password = readString(formData, "password");
