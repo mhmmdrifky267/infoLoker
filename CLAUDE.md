@@ -10,6 +10,7 @@
 - **UI Library:** React `19.3.1`
 - **Bahasa:** TypeScript `^5` (Strict Mode wajib aktif; dilarang menggunakan `any` tanpa alasan eksplisit)
 - **Styling:** Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`)
+- **Auth & Database:** Supabase Auth dan PostgreSQL dengan `@supabase/ssr` untuk sesi Next.js berbasis cookie dan `@supabase/supabase-js` untuk klien Supabase.
 - **Ekspansi Stack:** Paket awal di `package.json` bersifat minimal. Jika menambahkan library baru (misalnya ORM seperti Prisma/Drizzle, validasi `zod`, auth seperti Auth.js/Supabase, storage S3/R2, atau ikon), **wajib memperbarui dokumentasi** di `ARCHITECTURE.md` dan `CLAUDE.md` serta menjelaskan alasannya sebelum instalasi.
 
 ## 3. Aturan Kerja untuk Claude (Guardrails)
@@ -25,6 +26,7 @@
    - Dilarang membuat tampilan generik penuh gradasi ungu/biru mengambang atau kartu seragam tanpa hierarki informasi.
    - Ikuti standar tipografi, warna editorial Indonesia, kepadatan informasi tinggi namun bersih, dan komponen interaktif sesuai `DESIGN_SYSTEM.md`.
 5. **Verifikasi Kode:** Setelah setiap perubahan kode, jalankan `npm run lint` dan `npm run build` (atau `npx tsc --noEmit`) untuk memastikan tidak ada error tipe maupun build.
+6. **Kredensial Supabase:** Simpan URL dan anon key di `.env.local` sesuai `.env.example`. Jangan commit `.env.local` atau service-role key. Aktifkan RLS pada setiap tabel yang dapat diakses aplikasi.
 
 ## 4. Struktur Direktori Standar
 ```text

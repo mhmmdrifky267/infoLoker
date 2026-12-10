@@ -54,3 +54,10 @@ Saat mengimplementasikan database (disarankan PostgreSQL + Prisma/Drizzle), guna
 - **Autentikasi Kuat:** Password di-hash dengan `Argon2id` atau `bcrypt` (cost >= 12). Wajib menyediakan opsi **2FA/MFA** untuk akun pemberi kerja/HRD agar akun perusahaan terverifikasi tidak mudah dibajak penipu.
 - **Rate Limiting & Bot Protection:** Terapkan pembatasan permintaan pada endpoint login, registrasi, unggah CV, dan pengiriman lamaran untuk mencegah *spam* dan *scraping* massal data pelamar.
 - **Security Headers (`next.config.ts`):** Wajib mengaktifkan `Content-Security-Policy (CSP)`, `Strict-Transport-Security (HSTS)`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, dan `Referrer-Policy: strict-origin-when-cross-origin`.
+
+## 5. Backend Autentikasi dan Data Pelamar (Supabase)
+- **Auth dan PostgreSQL:** Supabase Auth menangani registrasi, verifikasi email, login, dan sesi. PostgreSQL Supabase menyimpan profil pelamar. Password tidak disimpan atau di-hash oleh aplikasi; pengelolaan kredensial menjadi tanggung jawab Supabase Auth.
+- **Next.js SSR:** Gunakan `@supabase/ssr` untuk klien browser/server berbasis cookie. Refresh sesi pada `src/proxy.ts` tanpa menghapus header CSP nonce yang sudah diterapkan.
+- **Environment:** `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` adalah konfigurasi publik. Semua tabel yang diakses aplikasi wajib memakai Row Level Security (RLS) dan kebijakan kepemilikan. Jangan menaruh service-role key di variabel `NEXT_PUBLIC_*`, bundle, atau kode klien; tahap ini tidak memerlukan service-role key.
+- **Profil:** Tabel `applicant_profiles` memakai `user_id` dari `auth.uid()` sebagai primary key. Kebijakan SELECT/INSERT/UPDATE hanya mengizinkan pengguna mengakses baris miliknya sendiri. Server Action tetap memvalidasi dan membatasi field yang dapat ditulis.
+- **Kesiapan deployment:** Redirect URL dan email confirmation harus dikonfigurasi pada Supabase Auth. Migrasi SQL perlu diterapkan ke proyek Supabase sebelum profil persisten digunakan.

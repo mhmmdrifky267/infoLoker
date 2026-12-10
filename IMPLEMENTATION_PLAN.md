@@ -41,6 +41,7 @@ Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/bu
 
 ## Tahap 4 - Autentikasi dan Pelamar
 - [ ] Registrasi dan login
+- [ ] Supabase Auth dan RLS profile schema
 - [ ] Profil pelamar
 - [ ] CV vault dengan validasi, pemindaian, enkripsi, dan signed download
 - [ ] Lamaran dan screening questions
