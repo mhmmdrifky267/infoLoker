@@ -94,6 +94,11 @@ export type CompanyVerificationDocumentRow = {
   created_at: string;
 };
 
+export type AppAdminRow = {
+  user_id: string;
+  created_at: string;
+};
+
 export interface Database {
   public: {
     Tables: {
@@ -259,9 +264,33 @@ export interface Database {
         };
         Relationships: [];
       };
+      app_admins: {
+        Row: AppAdminRow;
+        Insert: {
+          user_id: string;
+          created_at?: string;
+        };
+        Update: {
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      is_app_admin: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      review_company_verification: {
+        Args: {
+          document_id: string;
+          decision: string;
+          note?: string | null;
+        };
+        Returns: undefined;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };

@@ -101,6 +101,12 @@
 - **Konsekuensi:** Pemilik dapat mengunggah bukti legalitas tetapi tidak dapat menyetujui dokumen atau mengubah status perusahaan sendiri. Tinjauan dan akses admin memerlukan worker/service-role terotorisasi yang terpisah; belum ada dashboard admin pada tahap ini.
 - **Status implementasi:** UI dan migrasi antrean dokumen dibuat pada `2026-12-11`; penerapan migrasi dan pengujian storage menyusul.
 
+## ADR-018: Moderasi Verifikasi Perusahaan dengan Daftar Admin Terpusat (Task 5.3)
+- **Konteks:** Status verifikasi perusahaan tidak boleh ditetapkan pemilik melalui publishable API, tetapi perlu workflow keputusan yang konsisten dan terdokumentasi.
+- **Keputusan:** Menambahkan tabel `app_admins`, helper SQL `is_app_admin()`, dan RPC `review_company_verification` dengan `SECURITY DEFINER` yang memvalidasi admin, status pending, keputusan, dan panjang catatan dalam satu transaksi. Persetujuan menetapkan tier berdasarkan entitas; penolakan mengembalikan perusahaan ke `UNVERIFIED`.
+- **Konsekuensi:** Akun moderator harus didaftarkan manual oleh operator tepercaya. RPC mencatat keputusan dokumen dan status perusahaan atomik, sementara audit aksi pencatatan tetap dilakukan oleh Server Action. Dokumen belum memiliki unduhan privat khusus moderator pada tahap ini.
+- **Status implementasi:** Migrasi moderation dan halaman `/admin/verifikasi` dibuat pada `2026-12-11`; penerapan SQL dan bootstrap admin menyusul.
+
 ## Log Perubahan Dependensi
 - `2026-12-10`: Inisialisasi proyek dengan Next.js `16.5.1`, React `19.3.1`, Tailwind CSS `4.3.3`, TypeScript `^5`.
 - `2026-12-10`: Tambah devDependency `@tailwindcss/turbopack@4.3.5` (loader Tailwind untuk Turbopack, sesuai dokumentasi Next.js 16), `eslint@^9`, `eslint-config-next@16.5.1`, `@types/*`. Tanpa dependensi runtime tambahan.

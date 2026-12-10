@@ -62,6 +62,12 @@ Verifikasi dokumen perusahaan memerlukan
 dokumen pending, tetapi hanya moderator tepercaya dengan service-role credential yang boleh menyetujui
 atau menolak dokumen dan mengubah `verification_tier` perusahaan.
 
+Moderasi memerlukan penerapan
+`supabase/migrations/20261211030000_company_verification_moderation.sql`, lalu menambahkan satu
+`auth.users.id` ke tabel `public.app_admins` melalui Supabase Dashboard atau SQL Editor. Jangan buat
+admin melalui publishable key. Halaman `/admin/verifikasi` hanya dapat dibuka oleh user yang tercatat
+di `app_admins`; keputusan disimpan melalui RPC atomik `review_company_verification`.
+
 Perintah lain: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 Font (Newsreader, Plus Jakarta Sans, JetBrains Mono) diambil dari Google Fonts saat build, jadi mesin build perlu akses internet.

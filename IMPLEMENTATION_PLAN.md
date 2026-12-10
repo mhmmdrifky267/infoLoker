@@ -59,6 +59,7 @@ Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/bu
 - [ ] Terapkan migrasi dokumen verifikasi dan uji antrean private
 - [x] Upload dokumen legalitas PDF private; status review PENDING dan tidak dapat disetujui pemilik
 - [ ] Workflow moderator untuk APPROVED/REJECTED dan perubahan tier perusahaan
+- [x] Workflow moderator internal dengan RPC atomik APPROVED/REJECTED dan audit
 - [ ] Manajemen lowongan
 - [ ] Review pelamar
 - [ ] Moderasi, laporan, dan audit log
