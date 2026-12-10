@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ApplicantDashboardNav } from "@/components/layout/applicant-dashboard-nav";
 import { decryptPii, loadPiiKey } from "@/lib/security/pii-crypto";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { deleteCv, uploadCv } from "@/app/dashboard/pelamar/cv/actions";
@@ -54,18 +55,22 @@ export default async function CvVaultPage({ searchParams }: { searchParams: Sear
     .eq("applicant_id", userId)
     .order("created_at", { ascending: false });
 
-  if (error) {
+  const migrationMissing = error?.code === "42P01" || error?.code === "PGRST205";
+  if (error && !migrationMissing) {
+    console.error("CV vault query failed.", { code: error.code });
     throw new Error("Daftar CV gagal dimuat.");
   }
 
-  const piiKey = loadPiiKey();
+  const cvDocuments = documents ?? [];
+  const piiKey = cvDocuments.length > 0 ? loadPiiKey() : null;
   const errorMessage = params.error ? errorMessages[params.error] : undefined;
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader variant="applicant" />
       <main className="cv-page">
         <div className="shell cv-page__inner">
+          <ApplicantDashboardNav active="cv" />
           <div className="cv-breadcrumb">
             <Link href="/dashboard/pelamar">Profil pelamar</Link>
             <span>/</span>
@@ -77,9 +82,15 @@ export default async function CvVaultPage({ searchParams }: { searchParams: Sear
               <h1>Brankas CV</h1>
               <p>Simpan maksimal {CV_MAX_FILES} CV PDF. Dokumen disimpan di bucket private.</p>
             </div>
-            <span className="cv-count">{documents.length} / {CV_MAX_FILES} dokumen</span>
+            <span className="cv-count">{cvDocuments.length} / {CV_MAX_FILES} dokumen</span>
           </header>
 
+          {migrationMissing && (
+            <p className="auth-message auth-message--error" role="status">
+              Brankas CV belum aktif. Pengelola perlu menerapkan migrasi
+              <code>20261210231500_create_cv_vault.sql</code> di Supabase.
+            </p>
+          )}
           {errorMessage && <p className="auth-message auth-message--error" role="alert">{errorMessage}</p>}
           {params.uploaded === "1" && (
             <p className="auth-message auth-message--success" role="status">
@@ -90,13 +101,13 @@ export default async function CvVaultPage({ searchParams }: { searchParams: Sear
             <p className="auth-message auth-message--success" role="status">Dokumen CV berhasil dihapus.</p>
           )}
 
-          <div className="cv-layout">
+          {!migrationMissing && <div className="cv-layout">
             <section className="cv-list">
               <div className="cv-list__heading">
                 <h2>Dokumen tersimpan</h2>
                 <span>PDF, maksimal {formatBytes(CV_MAX_BYTES)} per file</span>
               </div>
-              {documents.length === 0 ? (
+              {cvDocuments.length === 0 ? (
                 <div className="cv-empty">
                   <span aria-hidden="true">PDF</span>
                   <h3>Belum ada CV tersimpan</h3>
@@ -104,7 +115,10 @@ export default async function CvVaultPage({ searchParams }: { searchParams: Sear
                 </div>
               ) : (
                 <div className="cv-document-list">
-                  {documents.map((document) => {
+                  {cvDocuments.map((document) => {
+                    if (!piiKey) {
+                      throw new Error("Kunci PII tidak tersedia untuk membuka nama file CV.");
+                    }
                     const filename = decryptPii(
                       document.original_filename_encrypted,
                       piiKey,
@@ -142,14 +156,14 @@ export default async function CvVaultPage({ searchParams }: { searchParams: Sear
                 <label htmlFor="cv-file">Pilih file PDF</label>
                 <input
                   accept="application/pdf,.pdf"
-                  disabled={documents.length >= CV_MAX_FILES}
+                  disabled={cvDocuments.length >= CV_MAX_FILES}
                   id="cv-file"
                   name="cv"
                   required
                   type="file"
                 />
                 <small>Maksimal {formatBytes(CV_MAX_BYTES)}. Maksimal {CV_MAX_FILES} dokumen.</small>
-                <button className="button button--accent" disabled={documents.length >= CV_MAX_FILES} type="submit">
+                <button className="button button--accent" disabled={cvDocuments.length >= CV_MAX_FILES} type="submit">
                   Unggah ke Karantina
                 </button>
               </form>
@@ -157,9 +171,9 @@ export default async function CvVaultPage({ searchParams }: { searchParams: Sear
                 <strong>Pemindaian wajib</strong>
                 <p>File berstatus menunggu pemeriksaan tidak dapat diunduh atau dilampirkan ke lamaran.</p>
               </div>
-              <Link className="cv-back-link" href="/dashboard/pelamar">Kembali ke profil <span>→</span></Link>
+              <Link className="cv-back-link" href="/dashboard/pelamar">Kembali ke dashboard <span>→</span></Link>
             </aside>
-          </div>
+          </div>}
         </div>
       </main>
     </>

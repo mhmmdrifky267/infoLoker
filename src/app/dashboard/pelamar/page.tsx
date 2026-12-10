@@ -1,33 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { signOut } from "@/app/auth/actions";
+import { ApplicantDashboardNav } from "@/components/layout/applicant-dashboard-nav";
 import { SiteHeader } from "@/components/layout/site-header";
-import { decryptPii, loadPiiKey } from "@/lib/security/pii-crypto";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { ApplicantProfileRow } from "@/lib/supabase/database.types";
-import { saveApplicantProfile } from "@/app/dashboard/pelamar/actions";
 
-export const metadata: Metadata = { title: "Profil pelamar" };
+export const metadata: Metadata = { title: "Dashboard pelamar" };
 
-type SearchParams = Promise<{ error?: string; saved?: string }>;
-
-const errorMessages: Record<string, string> = {
-  "invalid-profile": "Periksa kembali nama, domisili, nomor WhatsApp, dan keahlian.",
-  "security-config": "Nomor WhatsApp belum disimpan. Pengelola perlu mengatur PII_ENCRYPTION_KEY.",
-  "save-failed": "Profil belum berhasil disimpan. Periksa koneksi dan coba lagi.",
-};
-
-function text(value: string | null | undefined): string {
-  return value ?? "";
-}
-
-export default async function ApplicantProfilePage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  const params = await searchParams;
+export default async function ApplicantDashboardPage() {
   const supabase = await createSupabaseServerClient();
   const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
   const userId = claimsData?.claims?.sub;
@@ -36,142 +16,98 @@ export default async function ApplicantProfilePage({
     redirect("/masuk");
   }
 
-  const { data, error } = await supabase
+  const { data: profile, error } = await supabase
     .from("applicant_profiles")
-    .select("*")
+    .select("full_name, headline, city_name, province_name, skills")
     .eq("user_id", userId)
     .maybeSingle();
 
   if (error) {
-    throw new Error("Profil pelamar gagal dimuat.");
+    throw new Error("Ringkasan profil gagal dimuat.");
   }
 
-  const profile: ApplicantProfileRow | null = data;
-  const phone = profile?.phone_encrypted
-    ? decryptPii(profile.phone_encrypted, loadPiiKey(), userId)
-    : "";
-  const errorMessage = params.error ? errorMessages[params.error] : undefined;
+  const profileSaved = profile !== null;
 
   return (
     <>
-      <SiteHeader />
-      <main className="profile-page">
-        <div className="shell profile-layout">
-          <header className="profile-heading">
+      <SiteHeader variant="applicant" />
+      <main className="applicant-dashboard">
+        <div className="shell applicant-dashboard__inner">
+          <ApplicantDashboardNav active="overview" />
+          <header className="applicant-dashboard__heading">
             <div>
-              <p className="eyebrow eyebrow--plain">Dashboard pelamar</p>
-              <h1>Profil saya</h1>
-              <p>Lengkapi informasi profesional yang relevan untuk proses melamar.</p>
+              <p className="eyebrow eyebrow--plain">Ruang pelamar</p>
+              <h1>Selamat datang{profile?.full_name ? `, ${profile.full_name}` : ""}</h1>
+              <p>Kelola informasi diri, dokumen, dan pantau proses lamaran dari satu tempat.</p>
             </div>
-            <form action={signOut}>
-              <button className="button button--outline" type="submit">Keluar</button>
-            </form>
+            <span className={`dashboard-profile-state${profileSaved ? " is-complete" : ""}`}>
+              {profileSaved ? "Profil tersimpan" : "Profil belum dilengkapi"}
+            </span>
           </header>
 
-          {errorMessage && <p className="auth-message auth-message--error" role="alert">{errorMessage}</p>}
-          {params.saved === "1" && (
-            <p className="auth-message auth-message--success" role="status">Profil berhasil disimpan.</p>
-          )}
-
-          <div className="profile-grid">
-            <form action={saveApplicantProfile} className="profile-form">
-              <section className="profile-form__section">
-                <h2>Informasi dasar</h2>
-                <p>Informasi ini hanya digunakan untuk membantu menyiapkan profil pelamar.</p>
-                <label>
-                  <span>Nama lengkap</span>
-                  <input
-                    autoComplete="name"
-                    defaultValue={text(profile?.full_name)}
-                    maxLength={120}
-                    name="fullName"
-                    required
-                  />
-                </label>
-                <label>
-                  <span>Nomor WhatsApp <small>(opsional)</small></span>
-                  <input
-                    autoComplete="tel"
-                    defaultValue={phone}
-                    inputMode="tel"
-                    maxLength={24}
-                    name="phone"
-                    placeholder="08xx atau +62"
-                    type="tel"
-                  />
-                  <small>Nomor akan dienkripsi sebelum disimpan.</small>
-                </label>
-                <div className="profile-form__row">
-                  <label>
-                    <span>Kota/Kabupaten</span>
-                    <input
-                      autoComplete="address-level2"
-                      defaultValue={text(profile?.city_name)}
-                      maxLength={100}
-                      name="cityName"
-                      required
-                    />
-                  </label>
-                  <label>
-                    <span>Provinsi</span>
-                    <input
-                      autoComplete="address-level1"
-                      defaultValue={text(profile?.province_name)}
-                      maxLength={100}
-                      name="provinceName"
-                      required
-                    />
-                  </label>
+          <section aria-label="Ringkasan akun" className="applicant-dashboard__grid">
+            <article className="dashboard-card dashboard-card--profile">
+              <div className="dashboard-card__topline">
+                <span className="dashboard-card__index">01 / PROFIL</span>
+                <span className="dashboard-card__mark" aria-hidden="true">ID</span>
+              </div>
+              <h2>{profileSaved ? "Profil profesional" : "Lengkapi profil Anda"}</h2>
+              <p>
+                {profile?.headline ||
+                  "Isi domisili, keahlian, dan ringkasan agar informasi siap digunakan saat melamar."}
+              </p>
+              {profileSaved && (
+                <div className="dashboard-profile-summary">
+                  <span>{profile.city_name}, {profile.province_name}</span>
+                  {profile.skills.length > 0 && (
+                    <span>{profile.skills.slice(0, 4).join(" · ")}</span>
+                  )}
                 </div>
-              </section>
+              )}
+              <Link className="dashboard-card__link" href="/dashboard/pelamar/profil">
+                {profileSaved ? "Edit profil" : "Buat profil"} <span aria-hidden="true">→</span>
+              </Link>
+            </article>
 
-              <section className="profile-form__section">
-                <h2>Profil profesional</h2>
-                <label>
-                  <span>Headline <small>(opsional)</small></span>
-                  <input
-                    defaultValue={text(profile?.headline)}
-                    maxLength={120}
-                    name="headline"
-                    placeholder="Contoh: Staf administrasi dengan pengalaman 2 tahun"
-                  />
-                </label>
-                <label>
-                  <span>Ringkasan diri <small>(opsional)</small></span>
-                  <textarea
-                    defaultValue={text(profile?.summary)}
-                    maxLength={1000}
-                    name="summary"
-                    rows={5}
-                  />
-                </label>
-                <label>
-                  <span>Keahlian <small>(pisahkan dengan koma, maksimal 15)</small></span>
-                  <input
-                    defaultValue={profile?.skills.join(", ") ?? ""}
-                    name="skills"
-                    placeholder="Contoh: Komunikasi, Microsoft Excel"
-                  />
-                </label>
-              </section>
+            <article className="dashboard-card dashboard-card--cv">
+              <div className="dashboard-card__topline">
+                <span className="dashboard-card__index">02 / DOKUMEN</span>
+                <span className="dashboard-card__mark" aria-hidden="true">PDF</span>
+              </div>
+              <h2>Brankas CV</h2>
+              <p>Kelola CV PDF di penyimpanan private. File baru menunggu pemeriksaan keamanan.</p>
+              <Link className="dashboard-card__link" href="/dashboard/pelamar/cv">
+                Buka Brankas CV <span aria-hidden="true">→</span>
+              </Link>
+            </article>
 
-              <button className="button button--accent" type="submit">Simpan Profil</button>
-            </form>
+            <article className="dashboard-card dashboard-card--applications">
+              <div className="dashboard-card__topline">
+                <span className="dashboard-card__index">03 / PERJALANAN</span>
+                <span className="dashboard-card__mark" aria-hidden="true">00</span>
+              </div>
+              <h2>Riwayat lamaran</h2>
+              <p>Belum ada lamaran tersimpan. Riwayat dan status akan muncul setelah fitur kirim lamaran tersedia.</p>
+              <Link className="dashboard-card__link" href="/dashboard/pelamar/lamaran">
+                Lihat riwayat <span aria-hidden="true">→</span>
+              </Link>
+            </article>
 
-            <aside className="profile-notice">
-              <span className="profile-notice__mark" aria-hidden="true">i</span>
-              <h2>Data pribadi tetap terkendali</h2>
-              <p>Nomor WhatsApp dienkripsi. Profil hanya dapat dibaca dan diubah oleh akun Anda.</p>
-              <ul>
-                <li>Kami tidak meminta foto KTP atau KK.</li>
-                <li>Jangan mencantumkan data perbankan di ringkasan profil.</li>
-                <li>CV PDF disimpan di brankas private dan menunggu pemindaian sebelum bisa diakses.</li>
-              </ul>
-              <Link href="/dashboard/pelamar/cv">Kelola Brankas CV <span>→</span></Link>
-              <br />
-              <Link href="/loker">Jelajahi lowongan <span>→</span></Link>
-            </aside>
-          </div>
+            <article className="dashboard-card dashboard-card--letter">
+              <div className="dashboard-card__topline">
+                <span className="dashboard-card__index">04 / PERSIAPAN</span>
+                <span className="dashboard-card__mark" aria-hidden="true">01</span>
+              </div>
+              <h2>Surat lamaran</h2>
+              <p>Bagian untuk menyiapkan surat pengantar akan tersedia bersama alur pengiriman lamaran.</p>
+              <span className="dashboard-card__coming">Segera tersedia</span>
+            </article>
+          </section>
+
+          <footer className="applicant-dashboard__footer">
+            <p>Temukan peluang yang sesuai dengan profil dan keahlian Anda.</p>
+            <Link className="button button--accent" href="/loker">Jelajahi lowongan</Link>
+          </footer>
         </div>
       </main>
     </>

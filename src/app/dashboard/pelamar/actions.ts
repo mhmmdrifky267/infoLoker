@@ -41,7 +41,7 @@ export async function saveApplicantProfile(formData: FormData): Promise<void> {
     !skills ||
     (rawPhone.length > 0 && !phone)
   ) {
-    redirect("/dashboard/pelamar?error=invalid-profile");
+    redirect("/dashboard/pelamar/profil?error=invalid-profile");
   }
 
   let encryptedPhone: string | null = null;
@@ -50,7 +50,7 @@ export async function saveApplicantProfile(formData: FormData): Promise<void> {
       encryptedPhone = encryptPii(phone, loadPiiKey(), userId);
     } catch (error) {
       if (error instanceof CryptoError) {
-        redirect("/dashboard/pelamar?error=security-config");
+        redirect("/dashboard/pelamar/profil?error=security-config");
       }
       throw error;
     }
@@ -71,8 +71,8 @@ export async function saveApplicantProfile(formData: FormData): Promise<void> {
   );
 
   if (error) {
-    redirect("/dashboard/pelamar?error=save-failed");
+    redirect("/dashboard/pelamar/profil?error=save-failed");
   }
 
-  redirect("/dashboard/pelamar?saved=1");
+  redirect("/dashboard/pelamar/profil?saved=1");
 }
