@@ -1,6 +1,12 @@
 import { createHmac, randomUUID } from "node:crypto";
 
-export type AuditAction = "VIEW_CV" | "DOWNLOAD_CV" | "VERIFY_COMPANY" | "FLAG_JOB";
+export type AuditAction =
+  | "VIEW_CV"
+  | "DOWNLOAD_CV"
+  | "UPLOAD_CV"
+  | "DELETE_CV"
+  | "VERIFY_COMPANY"
+  | "FLAG_JOB";
 
 export interface AuditEvent {
   readonly id: string;

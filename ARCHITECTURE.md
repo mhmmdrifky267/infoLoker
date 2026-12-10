@@ -37,13 +37,15 @@ Saat mengimplementasikan database (disarankan PostgreSQL + Prisma/Drizzle), guna
 ### A. Perlindungan Data Pribadi (PII) & Enkripsi
 - **Field-Level Encryption:** Data sensitif pelamar (nomor telepon, catatan lamaran, jawaban skrining) dienkripsi di level aplikasi menggunakan `AES-256-GCM` sebelum disimpan ke database.
 - **Isolasi File CV:**
-  - File CV disimpan di *private object storage* (S3 / Cloudflare R2 / MinIO private bucket) tanpa akses publik (`ACL: private`).
-  - Nama file diacak menggunakan UUID (`cv/{userId}/{uuid}.enc`).
-  - Unduhan CV oleh HRD hanya melalui endpoint `/api/files/cv/[applicationId]` yang memverifikasi:
+  - File CV disimpan di bucket Supabase Storage `cv-vault` yang private; objek diberi key UUID per user dan tidak memakai URL publik.
+  - Metadata menyimpan nama file yang dienkripsi AES-256-GCM; hanya PDF sampai 5 MB yang diterima, maksimal tiga dokumen per pelamar.
+  - Setiap unggahan mulai dengan status `PENDING_SCAN`. Pemilik hanya boleh membaca metadata dan menghapus file miliknya; RLS tidak memberi pemilik hak mengubah status pemindaian.
+  - Unduhan hanya melalui endpoint server `/api/files/cv/[id]` yang memverifikasi sesi pemilik dan status `CLEAN`, lalu mencatat audit sebelum mengirim file. Tidak ada akses unduh untuk status pending/terinfeksi.
+  - Endpoint employer/application belum tersedia. Ketika modul lamaran dibuat, akses HRD harus memverifikasi:
     1. Sesi pengguna valid & akun perusahaan terverifikasi.
     2. Pelamar benar-benar melamar ke lowongan milik perusahaan tersebut.
-    3. Menghasilkan *short-lived signed URL* (berlaku maksimal 5 menit) + menambahkan watermark/header audit.
-    4. Mencatat peristiwa akses ke tabel `audit_logs`.
+    3. Memberi akses singkat dan mencatat peristiwa akses ke tabel `audit_logs`.
+  - Status `CLEAN` hanya boleh ditetapkan scanner internal memakai kredensial server tepercaya. Worker/scanner belum dipasang; hingga itu tersedia, file tetap di karantina dan tidak dapat diunduh atau dilampirkan.
 
 ### B. Keamanan Unggahan & Input
 - **Validasi File Ketat:** Periksa ekstensi, MIME type, dan *magic bytes* file untuk memastikan file benar-benar PDF (`%PDF`) atau DOCX valid, bukan skrip berbahaya yang disamarkan. Batas ukuran maksimal 5 MB.

@@ -1,6 +1,20 @@
 /** Batas dokumen CV (ADR-004). */
 export const CV_MAX_BYTES = 5 * 1024 * 1024;
+export const CV_MAX_FILES = 3;
 export const CV_ALLOWED_MIME = "application/pdf" as const;
+export type CvScanStatus = "PENDING_SCAN" | "CLEAN" | "INFECTED";
+
+export interface CvDocument {
+  readonly id: string;
+  readonly applicantId: string;
+  readonly originalFilenameEncrypted: string;
+  readonly storageKey: string;
+  readonly mimeType: typeof CV_ALLOWED_MIME;
+  readonly fileSize: number;
+  readonly checksumSha256: string;
+  readonly virusScanStatus: CvScanStatus;
+  readonly createdAt: string;
+}
 
 /** PII: hanya disimpan terenkripsi (AES-256-GCM, lihat lib/security/pii-crypto). */
 export interface ApplicantPII {

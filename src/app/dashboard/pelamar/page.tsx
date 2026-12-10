@@ -165,8 +165,10 @@ export default async function ApplicantProfilePage({
               <ul>
                 <li>Kami tidak meminta foto KTP atau KK.</li>
                 <li>Jangan mencantumkan data perbankan di ringkasan profil.</li>
-                <li>CV Vault akan tersedia pada tahap implementasi berikutnya.</li>
+                <li>CV PDF disimpan di brankas private dan menunggu pemindaian sebelum bisa diakses.</li>
               </ul>
+              <Link href="/dashboard/pelamar/cv">Kelola Brankas CV <span>→</span></Link>
+              <br />
               <Link href="/loker">Jelajahi lowongan <span>→</span></Link>
             </aside>
           </div>

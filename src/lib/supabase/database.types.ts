@@ -18,6 +18,29 @@ export type ApplicantProfileRow = {
   updated_at: string;
 };
 
+export type CvDocumentRow = {
+  id: string;
+  applicant_id: string;
+  storage_key: string;
+  original_filename_encrypted: string;
+  mime_type: string;
+  file_size: number;
+  checksum_sha256: string;
+  virus_scan_status: string;
+  created_at: string;
+};
+
+export type AuditLogRow = {
+  id: string;
+  actor_user_id: string;
+  action: string;
+  target_type: string;
+  target_id: string;
+  ip_hash: string;
+  user_agent: string;
+  created_at: string;
+};
+
 export interface Database {
   public: {
     Tables: {
@@ -43,6 +66,56 @@ export interface Database {
           summary?: string | null;
           skills?: string[];
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      cv_documents: {
+        Row: CvDocumentRow;
+        Insert: {
+          id?: string;
+          applicant_id: string;
+          storage_key: string;
+          original_filename_encrypted: string;
+          mime_type: string;
+          file_size: number;
+          checksum_sha256: string;
+          virus_scan_status?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          applicant_id?: string;
+          storage_key?: string;
+          original_filename_encrypted?: string;
+          mime_type?: string;
+          file_size?: number;
+          checksum_sha256?: string;
+          virus_scan_status?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      audit_logs: {
+        Row: AuditLogRow;
+        Insert: {
+          id: string;
+          actor_user_id: string;
+          action: string;
+          target_type: string;
+          target_id: string;
+          ip_hash: string;
+          user_agent: string;
+          created_at: string;
+        };
+        Update: {
+          id?: string;
+          actor_user_id?: string;
+          action?: string;
+          target_type?: string;
+          target_id?: string;
+          ip_hash?: string;
+          user_agent?: string;
+          created_at?: string;
         };
         Relationships: [];
       };

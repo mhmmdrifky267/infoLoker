@@ -18,6 +18,13 @@ setelah migrasi `supabase/migrations/20261210224000_create_applicant_profiles.sq
 RLS diterapkan di Supabase. Isi `PII_ENCRYPTION_KEY` dengan 64 karakter hex acak untuk mengaktifkan
 penyimpanan nomor WhatsApp terenkripsi.
 
+Brankas CV membutuhkan penerapan migrasi
+`supabase/migrations/20261210231500_create_cv_vault.sql` di Supabase SQL Editor. Migrasi ini membuat
+tabel metadata, RLS, batas tiga file, bucket private `cv-vault`, serta kebijakan storage.
+**Scanner internal belum tersedia:** dokumen akan tetap berstatus `PENDING_SCAN` dan tidak dapat
+diunduh/dilampirkan sampai worker tepercaya untuk memindai PDF dan menetapkan status bersih dibuat.
+Jangan pernah mengubah status menjadi `CLEAN` dari browser atau memakai service-role key di client.
+
 Perintah lain: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 Font (Newsreader, Plus Jakarta Sans, JetBrains Mono) diambil dari Google Fonts saat build, jadi mesin build perlu akses internet.

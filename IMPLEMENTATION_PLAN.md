@@ -44,7 +44,9 @@ Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/bu
 - [x] Supabase Auth dan SSR cookie session foundation
 - [x] RLS profile schema
 - [x] Profil pelamar
-- [ ] CV vault dengan validasi, pemindaian, enkripsi, dan signed download
+- [x] CV vault: validasi PDF, bucket private/quarantine, batas 3 file, nama terenkripsi, metadata RLS, audit, dan unduh pemilik berstatus CLEAN
+- [ ] Integrasi scanner internal terautentikasi; hanya scanner yang boleh menetapkan CLEAN/INFECTED
+- [ ] Akses CV HRD hanya melalui lamaran terverifikasi dan employer terverifikasi
 - [ ] Lamaran dan screening questions
 - [ ] Application tracker
 

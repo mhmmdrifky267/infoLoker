@@ -32,6 +32,9 @@ const nextConfig: NextConfig = {
     },
   },
   experimental: {
+    serverActions: {
+      bodySizeLimit: "6mb",
+    },
     // ADR-004: hindari socket loopback childProcesses (EACCES di Windows + Node v24.14.0).
     // Risiko: dapat abort proses pada versi Node yang terdampak bug teardown worker-thread.
     turbopackPluginRuntimeStrategy: "forceWorkerThreads",
