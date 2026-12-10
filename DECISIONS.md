@@ -1,0 +1,69 @@
+# DECISIONS.md — Catatan Keputusan Arsitektur & Standar Teknis
+
+## ADR-001: Pendekatan Paket Minimal di Awal (`package.json`)
+- **Konteks:** Proyek dimulai dengan `Next.js 16.5.1`, `React 19.3.1`, `Tailwind CSS 4.3.3`, dan `TypeScript 5` tanpa dependensi eksternal berlebih.
+- **Keputusan:** Membangun seluruh struktur UI, sistem filter berbasis URL, validasi tipe, dan alur UX terlebih dahulu menggunakan fitur bawaan Next.js/React sebelum menambahkan library pihak ketiga (database, auth, storage, ikon).
+- **Konsekuensi:** Setiap penambahan library baru wajib dicatat di bagian bawah dokumen ini agar dependensi tetap ramping, aman dari celah keamanan (*supply-chain risk*), dan kompatibel dengan React 19 + Next.js 16.
+
+## ADR-002: Prinsip Minimisasi Data Pelamar (Privacy by Design)
+- **Konteks:** Banyak penipuan lowongan kerja di Indonesia menargetkan foto KTP, kartu keluarga, dan data pribadi sensitif pelamar sejak tahap melamar awal.
+- **Keputusan:** Form lamaran awal di InfoLoker.id **melarang** pengumpulan foto KTP, nomor KK, maupun data perbankan. Data yang dikumpulkan dibatasi pada kontak profesional, domisili kota, kualifikasi kerja, dan dokumen CV yang dienkripsi.
+- **Konsekuensi:** Mengurangi dampak risiko kebocoran data dan meningkatkan kepercayaan pencari kerja.
+
+## ADR-003: Transparansi Status Verifikasi Pemberi Kerja
+- **Konteks:** Aplikasi menggabungkan lowongan dari instansi pemerintah, perusahaan besar (PT), dan UMKM lokal.
+- **Keputusan:** Setiap lowongan wajib menampilkan asal sumber dan tingkat verifikasi entitas secara visual (`Instansi Pemerintah`, `BUMN`, `PT Terverifikasi`, `UMKM Terverifikasi`, atau `Agregasi Sumber Resmi`). Akun baru tanpa dokumen NIB/identitas usaha tidak dapat menayangkan lowongan secara langsung tanpa moderasi.
+
+## ADR-004: Fondasi Direktori `src/`, Keamanan HTTP Header, & Pemisahan Kontrak PII (Task 1.1 & 1.2)
+- **Konteks:** Template awal Next.js masih menaruh `app/` di root tanpa konfigurasi *security headers*, *strict indexing*, *design tokens* editorial, maupun kontrak tipe data pelamar dan lowongan.
+- **Keputusan:**
+  1. Memindahkan seluruh kode aplikasi ke `src/` (`app/`, `components/ui/`, `components/jobs/`, `lib/`, `types/`, `services/adapters/`) dengan alias `@/* -> ./src/*` serta mengaktifkan `strict` dan `noUncheckedIndexedAccess`.
+  2. Menetapkan header keamanan HTTP global di `next.config.ts` (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`, dan `Content-Security-Policy` yang memblokir inline script pada build produksi). Catatan: saat rute autentikasi dinamis ditambahkan, CSP dapat ditingkatkan menggunakan nonce per-request melalui `proxy.ts` jika diperlukan. Selain itu, `experimental.turbopackPluginRuntimeStrategy: "forceWorkerThreads"` diaktifkan agar evaluasi `@tailwindcss/turbopack` berjalan tanpa socket TCP loopback `childProcesses` yang terkena `EACCES` di lingkungan Windows + Node.js v24.14.0.
+  3. Mendefinisikan token desain Tailwind v4 editorial di `src/app/globals.css` (latar `#FAF9F6`, tinta `#111827`, aksen `#0F5132`/`#064E3B`, tipografi `Newsreader` + `Plus Jakarta Sans` + `JetBrains Mono` `tabular-nums`) serta memisahkan tipe `ApplicantPII` dari `JobApplication` dan mewajibkan validasi CV berformat `application/pdf` maksimal 5 MB di `src/types/applicant.ts`.
+- **Konsekuensi:** Seluruh modul fitur berikutnya memiliki batas arsitektur yang ketat terhadap IDOR/XSS/kebocoran PII dan standar visual editorial yang konsisten.
+
+## ADR-005: Modul Keamanan & Validasi Zero-Dependency Berbasis `node:crypto` (Task 1.3)
+- **Konteks:** Implementasi enkripsi PII (`AES-256-GCM`), validasi CV PDF, *signed token* akses CV, sanitasi HTML deskripsi lowongan, audit log, dan validator form lamaran perlu dilakukan tanpa menambah dependensi eksternal yang berisiko sesuai ADR-001.
+- **Keputusan:** Menggunakan `node:crypto` bawaan Node.js untuk `encryptPii`/`decryptPii` (dengan AAD opsional dan format berversi `v1`), HMAC-SHA256 berbatas TTL maks 300 detik untuk token unduhan CV, validasi *magic bytes* `%PDF-` plus penolakan aksi PDF berbahaya (`/JavaScript`, `/Launch`, `/OpenAction`, `/EmbeddedFile`), sanitasi HTML whitelist sisi server, serta penolakan eksplisit field KTP/KK/perbankan pada `validateApplicationInput`.
+- **Konsekuensi:** Dependensi `package.json` tetap ramping, dan seluruh kontrol keamanan inti dapat diuji langsung secara unit test sebelum rute API dan database ditambahkan.
+
+## ADR-006: Master Data Wilayah Kemendagri & Referensi UMP/UMK 2025 (Task 2.1)
+- **Konteks:** Filter wilayah nasional dan indikator kelayakan gaji memerlukan kode Kemendagri yang valid serta angka upah minimum yang akurat tanpa mengarang data kabupaten yang belum terverifikasi.
+- **Keputusan:** Menyimpan seluruh 38 provinsi resmi (`11`–`96`), seluruh 38 UMP 2025 resmi (Permenaker No. 16 Tahun 2024), serta katalog kota/kabupaten utama & UMK 2025 yang telah diverifikasi, disertai helper `UMP_FALLBACK` otomatis dan `isValidKemendagriCityFormat` agar perluasan ke 514 kabupaten/kota dapat dilakukan melalui impor data resmi tanpa mengubah kontrak API.
+- **Konsekuensi:** Setiap angka UMP/UMK dan kode wilayah dalam kode dapat dipertanggungjawabkan keakuratannya, dan adapter eksternal (Task 2.2) dapat langsung melakukan normalisasi wilayah dan industri.
+
+## ADR-007: Lapisan Agregasi Adapter Pattern & Deduplikasi Berbasis Trust (Task 2.2)
+- **Konteks:** Lowongan dari SIAPkerja/Kemnaker, portal karier BUMN, dan Disnaker/UMKM memiliki skema JSON berbeda, berpotensi duplikat, dan berisiko mengandung markup HTML tidak tepercaya maupun URL tidak aman.
+- **Keputusan:** Menerapkan `JobConnectorAdapter` dengan `buildNormalizedJobListing` terpusat (`sanitizePlainText`, `sanitizeJobHtml`, `sanitizeExternalUrl`, dan validasi kode wilayah Kemendagri), `aggregateJobsFromConnectors` berbasis `Promise.allSettled` untuk isolasi kegagalan per sumber, serta `deduplicateJobListings` yang memprioritaskan tier verifikasi lebih tinggi (`GOVERNMENT` > `VERIFIED_PT` > `VERIFIED_UMKM` > `UNVERIFIED`).
+- **Konsekuensi:** Gangguan satu API mitra tidak melumpuhkan portal, deskripsi eksternal selalu aman dari XSS, dan lowongan duplikat otomatis tersaring menuju sumber yang paling terverifikasi.
+
+## ADR-008: CSP Berbasis Nonce via `src/proxy.ts` (penyempurnaan ADR-004)
+- **Konteks:** CSP statis di `next.config.ts` yang memblokir inline script akan merusak hidrasi App Router (Next.js menyisipkan inline script untuk payload RSC). Panduan resmi Next.js 16 hanya menyediakan dua jalur: `'unsafe-inline'` atau nonce per-request.
+- **Keputusan:** `Content-Security-Policy` dibuat per-request di `src/proxy.ts` dengan `nonce` + `'strict-dynamic'` (script), sedangkan header lain tetap di `next.config.ts`. Root layout memanggil `await connection()` agar seluruh halaman dirender dinamis. `style-src` memakai `'unsafe-inline'` (risiko lebih rendah daripada script).
+- **Konsekuensi:** Inline script tanpa nonce terblokir di produksi. Halaman tidak bisa di-prerender statis (tidak kompatibel dengan PPR); caching dilakukan di level data/CDN. Terverifikasi: header dan nonce muncul pada `next start`.
+
+## Catatan Task 1.1–1.3 (build ulang dari nol)
+- `experimental.turbopackPluginRuntimeStrategy: "forceWorkerThreads"` dapat membuat proses abort pada versi Node yang terdampak bug teardown worker-thread (lihat dokumentasi Next.js). Gunakan hanya bila `childProcesses` bermasalah (EACCES di Windows + Node v24.14.0).
+- Pengujian: `npm test` (node:test, 7 test) mencakup enkripsi PII, signed token CV, validasi PDF, sanitasi HTML/URL, validator lamaran, dan audit log.
+
+## ADR-009: Landing Page Editorial InfoLoker.id (Task 3.1)
+- **Konteks:** Fondasi Next.js, keamanan, data wilayah, adapter lowongan, dan komponen dasar sudah tersedia, tetapi beranda masih berupa halaman penjelasan sementara.
+- **Keputusan:** Membangun landing page publik sebagai Server Component statis dengan header, pencarian loker, ringkasan perlindungan pelamar, lowongan unggulan, daftar bidang kerja, ajakan bagi pemberi kerja, dan footer. Semua navigasi internal menggunakan anchor/rute Next.js yang akan terhubung pada tahap eksplorasi berikutnya. Komponen ikon dibuat inline tanpa menambah library UI eksternal.
+- **Konsekuensi:** Landing page dapat dipotong menjadi komponen layout dan akan menjadi entry point konsisten untuk fitur pencarian, detail lowongan, autentikasi, dan dashboard pada task berikutnya. Data lowongan unggulan saat ini masih representatif dan harus diganti dari connector/database sebelum produksi.
+- **Status implementasi:** Selesai pada `2026-12-10`; divalidasi dengan `npm run lint`, `npm run typecheck`, dan `npm run build`.
+
+## ADR-010: Data Dummy Terstruktur untuk Eksplorasi Lowongan (Task 3.2)
+- **Konteks:** Tahap pencarian perlu diimplementasikan sebelum kredensial API dan data provider resmi tersedia.
+- **Keputusan:** Menyediakan data lowongan dummy berkontrak sebagai `DummyJob`, dengan label provinsi, industri, tipe kerja, mode kerja, gaji, status verifikasi, sumber, dan lokasi. Route `/loker` memfilter data berdasarkan `searchParams` dan mempertahankan seluruh pilihan pada URL untuk dapat dibagikan dan ditinjau ulang.
+- **Konsekuensi:** Fitur pencarian dapat diuji end-to-end tanpa dependensi database atau API. Data dummy wajib diganti oleh hasil connector normalisasi sebelum rilis produksi dan tidak boleh ditampilkan seolah berasal dari sumber real-time.
+- **Status implementasi:** Selesai pada `2026-12-10`; pencarian mencakup kata kunci, lokasi, provinsi, industri, gaji minimum, tipe kerja, dan mode kerja.
+
+## ADR-011: Detail Lowongan dengan Konteks Transparansi (Task 3.3)
+- **Konteks:** Hasil pencarian memerlukan halaman yang menjelaskan lowongan dan memberi konteks verifikasi tanpa membuka alur lamaran atau penyimpanan PII lebih awal.
+- **Keputusan:** Menambahkan route dinamis `/loker/[slug]` dari data dummy terstruktur, dengan ringkasan gaji, tipe dan mode kerja, kualifikasi, fasilitas, status verifikasi, sumber informasi, placeholder tautan resmi, serta peringatan anti-pungutan dan pelaporan.
+- **Konsekuensi:** Struktur siap dipakai detail real setelah connector/database tersedia. Tombol lamaran dan pelaporan sengaja masih merupakan prototipe UI sampai autentikasi, authorization, dan endpoint keamanan diimplementasikan.
+- **Status implementasi:** Selesai pada `2026-12-10`.
+
+## Log Perubahan Dependensi
+- `2026-12-10`: Inisialisasi proyek dengan Next.js `16.5.1`, React `19.3.1`, Tailwind CSS `4.3.3`, TypeScript `^5`.
+- `2026-12-10`: Tambah devDependency `@tailwindcss/turbopack@4.3.5` (loader Tailwind untuk Turbopack, sesuai dokumentasi Next.js 16), `eslint@^9`, `eslint-config-next@16.5.1`, `@types/*`. Tanpa dependensi runtime tambahan.

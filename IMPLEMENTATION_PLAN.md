@@ -1,0 +1,54 @@
+# IMPLEMENTATION_PLAN.md - Rencana Implementasi Bertahap
+
+## Prinsip Eksekusi
+Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/build, lalu melanjutkan ke tahap berikutnya.
+
+## Tahap 0 - Fondasi
+- [x] Struktur `src/` dan alias `@/*`
+- [x] TypeScript strict
+- [x] Header keamanan dan CSP berbasis nonce
+- [x] Kontrak tipe pelamar dan lowongan
+- [x] Modul enkripsi PII, signed CV token, validasi PDF, sanitasi, dan audit log
+- [x] Master wilayah serta referensi UMP/UMK
+- [x] Lapisan adapter dan deduplikasi lowongan
+
+## Tahap 1 - Landing Page
+- [x] Header dan navigasi publik
+- [x] Hero pencarian lowongan
+- [x] Ringkasan perlindungan pelamar
+- [x] Strip verifikasi dan keamanan
+- [x] Lowongan unggulan representatif
+- [x] Daftar bidang kerja
+- [x] Ajakan bagi pemberi kerja
+- [x] Footer
+- [ ] Visual regression dan pengujian lintas viewport
+
+## Tahap 2 - Eksplorasi dan Pencarian
+- [x] Route `/loker`
+- [x] Pencarian berdasarkan judul dan lokasi
+- [x] Filter provinsi, industri, gaji minimum, tipe kerja, dan mode kerja
+- [ ] Filter kabupaten/kota dan kecamatan dengan data wilayah lengkap
+- [x] State pencarian berbasis URL
+- [x] State kosong, loading, dan error
+
+## Tahap 3 - Detail Lowongan
+- [x] Route `/loker/[slug]`
+- [x] Header perusahaan dan badge verifikasi
+- [x] Transparansi gaji
+- [ ] Pembanding gaji UMK/UMP daerah
+- [x] Sumber dan placeholder tautan asli
+- [x] Indikator keamanan serta pelaporan
+
+## Tahap 4 - Autentikasi dan Pelamar
+- [ ] Registrasi dan login
+- [ ] Profil pelamar
+- [ ] CV vault dengan validasi, pemindaian, enkripsi, dan signed download
+- [ ] Lamaran dan screening questions
+- [ ] Application tracker
+
+## Tahap 5 - Employer dan Admin
+- [ ] Registrasi perusahaan
+- [ ] Verifikasi dokumen dan status moderasi
+- [ ] Manajemen lowongan
+- [ ] Review pelamar
+- [ ] Moderasi, laporan, dan audit log
