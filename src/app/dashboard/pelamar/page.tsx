@@ -28,6 +28,16 @@ export default async function ApplicantDashboardPage() {
 
   const profileSaved = profile !== null;
 
+  const { count: applicationCount, error: applicationCountError } = await supabase
+    .from("applications")
+    .select("id", { count: "exact", head: true })
+    .eq("applicant_id", userId);
+  const applicationTotal =
+    applicationCountError?.code === "42P01" ||
+    applicationCountError?.code === "PGRST205"
+      ? 0
+      : (applicationCount ?? 0);
+
   return (
     <>
       <SiteHeader variant="applicant" />
@@ -84,10 +94,16 @@ export default async function ApplicantDashboardPage() {
             <article className="dashboard-card dashboard-card--applications">
               <div className="dashboard-card__topline">
                 <span className="dashboard-card__index">03 / PERJALANAN</span>
-                <span className="dashboard-card__mark" aria-hidden="true">00</span>
+                <span className="dashboard-card__mark" aria-hidden="true">
+                  {String(applicationTotal).padStart(2, "0")}
+                </span>
               </div>
               <h2>Riwayat lamaran</h2>
-              <p>Belum ada lamaran tersimpan. Riwayat dan status akan muncul setelah fitur kirim lamaran tersedia.</p>
+              <p>
+                {applicationTotal === 0
+                  ? "Belum ada lamaran tersimpan. Riwayat dan status akan muncul setelah Anda mengirim lamaran."
+                  : `${applicationTotal} lamaran tersimpan pada riwayat Anda.`}
+              </p>
               <Link className="dashboard-card__link" href="/dashboard/pelamar/lamaran">
                 Lihat riwayat <span aria-hidden="true">→</span>
               </Link>

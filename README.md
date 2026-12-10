@@ -45,6 +45,11 @@ diunduh/dilampirkan. ClamAV memperbarui database signature melalui internet, tet
 di jaringan Docker internal dan tidak diunggah ke layanan pemindaian pihak ketiga. Jangan pernah
 memasukkan `.env.scanner` atau service-role key ke repository, image, browser, atau chat.
 
+Untuk menguji lamaran, terapkan
+`supabase/migrations/20261211000000_create_applications.sql` di Supabase SQL Editor. Migrasi ini membuat
+tabel lamaran, RLS kepemilikan, pencegahan duplikat, dan aksi audit `APPLY_JOB`. Lamaran pada tahap ini
+menggunakan snapshot lowongan dummy dan harus tetap diberi label sebagai lamaran contoh.
+
 Perintah lain: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 Font (Newsreader, Plus Jakarta Sans, JetBrains Mono) diambil dari Google Fonts saat build, jadi mesin build perlu akses internet.

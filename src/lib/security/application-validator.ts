@@ -66,7 +66,12 @@ export function validateApplicationInput(input: unknown): ApplicationValidation 
   if (!phone) errors.phone = "Gunakan nomor WhatsApp Indonesia, mis. 0812xxxxxxx.";
 
   const cityCode = str("cityCode");
-  if (!/^\d{2}\.\d{2}$/.test(cityCode)) errors.cityCode = "Kode kota/kabupaten Kemendagri tidak valid (contoh 63.71).";
+  if (
+    !/^\d{2}\.\d{2}$/.test(cityCode) &&
+    (cityCode.length < 2 || cityCode.length > 100)
+  ) {
+    errors.cityCode = "Nama atau kode kota/kabupaten tidak valid.";
+  }
 
   let coverNote: string | undefined;
   if (o.coverNote !== undefined) {

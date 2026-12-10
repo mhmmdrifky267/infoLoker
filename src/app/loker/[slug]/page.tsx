@@ -81,7 +81,7 @@ export default async function JobDetailPage({ params }: PageProps) {
               </div>
             </div>
             <div className="job-detail-hero__action">
-              <button className="button button--accent" type="button">Lamar Sekarang</button>
+              <Link className="button button--accent" href={`/loker/${job.slug}/lamar`}>Lamar Sekarang</Link>
               <button className="save-job-button" type="button" aria-label="Simpan lowongan">
                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3Z" /></svg>
                 Simpan

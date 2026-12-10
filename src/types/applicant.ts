@@ -16,6 +16,23 @@ export interface CvDocument {
   readonly createdAt: string;
 }
 
+export type ApplicationStatus =
+  | "SUBMITTED"
+  | "VIEWED"
+  | "SHORTLISTED"
+  | "INTERVIEW"
+  | "OFFERED"
+  | "REJECTED";
+
+export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
+  SUBMITTED: "Terkirim",
+  VIEWED: "Dilihat",
+  SHORTLISTED: "Dipilih",
+  INTERVIEW: "Wawancara",
+  OFFERED: "Penawaran",
+  REJECTED: "Ditolak",
+};
+
 /** PII: hanya disimpan terenkripsi (AES-256-GCM, lihat lib/security/pii-crypto). */
 export interface ApplicantPII {
   readonly phone: string;
@@ -35,9 +52,6 @@ export interface ApplicantProfile {
   readonly summary?: string;
   readonly skills: readonly string[];
 }
-
-export type ApplicationStatus =
-  | "SUBMITTED" | "VIEWED" | "SHORTLISTED" | "INTERVIEW" | "OFFERED" | "REJECTED";
 
 /** Lamaran menyimpan hanya referensi ke PII terenkripsi, bukan PII mentah. */
 export interface JobApplication {

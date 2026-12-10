@@ -41,6 +41,25 @@ export type AuditLogRow = {
   created_at: string;
 };
 
+export type ApplicationRow = {
+  id: string;
+  applicant_id: string;
+  cv_document_id: string;
+  job_id: string;
+  job_slug: string;
+  job_title: string;
+  company_name: string;
+  full_name: string;
+  email: string;
+  phone_encrypted: string;
+  city_name: string;
+  cover_note_encrypted: string | null;
+  screening_answers_encrypted: string | null;
+  status: string;
+  applied_at: string;
+  updated_at: string;
+};
+
 export interface Database {
   public: {
     Tables: {
@@ -116,6 +135,32 @@ export interface Database {
           ip_hash?: string;
           user_agent?: string;
           created_at?: string;
+        };
+        Relationships: [];
+      };
+      applications: {
+        Row: ApplicationRow;
+        Insert: {
+          id?: string;
+          applicant_id: string;
+          cv_document_id: string;
+          job_id: string;
+          job_slug: string;
+          job_title: string;
+          company_name: string;
+          full_name: string;
+          email: string;
+          phone_encrypted: string;
+          city_name: string;
+          cover_note_encrypted?: string | null;
+          screening_answers_encrypted?: string | null;
+          status?: string;
+          applied_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          status?: string;
+          updated_at?: string;
         };
         Relationships: [];
       };

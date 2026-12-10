@@ -49,8 +49,9 @@ Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/bu
 - [x] Worker scanner internal ClamAV terautentikasi; hanya worker yang boleh menetapkan CLEAN/INFECTED
 - [ ] Jalankan dan verifikasi kontainer scanner terhadap Supabase setelah Docker dan secret runtime tersedia
 - [ ] Akses CV HRD hanya melalui lamaran terverifikasi dan employer terverifikasi
-- [ ] Lamaran dan screening questions, termasuk surat lamaran
-- [ ] Application tracker
+- [ ] Jalankan migrasi lamaran dan uji kirim lamaran demo dengan CV bersih
+- [x] Lamaran pelamar: CV bersih, surat/catatan terenkripsi, snapshot lowongan dummy, pencegahan duplikat
+- [x] Application tracker dengan status awal SUBMITTED dan riwayat pelamar
 
 ## Tahap 5 - Employer dan Admin
 - [ ] Registrasi perusahaan

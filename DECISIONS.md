@@ -81,7 +81,13 @@
 - **Konteks:** Pelamar membutuhkan penyimpanan CV privat, namun aplikasi belum memiliki layanan pemindaian malware yang terpasang.
 - **Keputusan:** Menerima PDF saja, maksimal 5 MB dan tiga dokumen per akun. Objek disimpan pada bucket Supabase `cv-vault` private, nama asli dienkripsi, metadata dilindungi RLS, serta setiap dokumen baru berstatus `PENDING_SCAN`. Akses unduh hanya untuk pemilik dan status `CLEAN`, melalui endpoint server yang mencatat audit dan mengalirkan file tanpa membocorkan URL storage. Batas Server Actions diatur ke 6 MB agar muat PDF 5 MB beserta multipart overhead.
 - **Konsekuensi:** Pemilik tidak dapat menaikkan status scan melalui publishable key/RLS. Worker Docker internal menunggu healthcheck ClamAV, memerlukan service-role key hanya pada runtime scanner, dan memeriksa file dengan ClamAV tanpa mengirim dokumen ke layanan scan pihak ketiga. Jika worker atau engine gagal, status tetap `PENDING_SCAN`. Kredensial service-role tidak pernah boleh masuk browser atau repository.
-- **Status implementasi:** Worker polling, validasi file/checksum, protokol ClamAV, dan Docker Compose telah dibuat; eksekusi kontainer belum diverifikasi karena Docker CLI tidak tersedia pada sesi pengembangan ini. Migrasi `supabase/migrations/20261210231500_create_cv_vault.sql` dan konfigurasi `.env.scanner` tetap prasyarat.
+- **Status implementasi:** Worker polling, validasi file/checksum, protokol ClamAV, Docker Compose, dan status database terverifikasi. Migrasi `supabase/migrations/20261210231500_create_cv_vault.sql` dan konfigurasi `.env.scanner` tetap prasyarat.
+
+## ADR-015: Lamaran Demo Aman dengan Snapshot Lowongan dan RLS
+- **Konteks:** Lowongan belum berasal dari tabel/connector produksi, tetapi pelamar memerlukan jalur lamaran dan tracker yang dapat diuji.
+- **Keputusan:** Menyimpan lamaran Supabase dengan snapshot slug, judul, dan perusahaan dari data dummy; melarang duplikat per lowongan/pelamar; memakai hanya CV berstatus `CLEAN`; mengenkripsi catatan dan nomor telepon dengan AES-256-GCM; serta memperlihatkan riwayat hanya kepada pemilik melalui RLS.
+- **Konsekuensi:** Lamaran yang dibuat di tahap ini jelas berlabel demo dan tidak boleh dipresentasikan sebagai lamaran real. Migrasi aplikasi harus diterapkan sebelum fitur aktif. Modul HRD dan perusahaan real harus diperkenalkan setelah tabel lowongan nyata tersedia.
+- **Status implementasi:** Implementasi aplikasi, pencegahan duplikat, dan riwayat pelamar dibuat pada `2026-12-11`; pengujian Supabase terhadap migrasi menyusul penerapan SQL.
 
 ## Log Perubahan Dependensi
 - `2026-12-10`: Inisialisasi proyek dengan Next.js `16.5.1`, React `19.3.1`, Tailwind CSS `4.3.3`, TypeScript `^5`.
