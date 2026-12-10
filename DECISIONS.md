@@ -80,8 +80,8 @@
 ## ADR-014: Brankas CV Private dan Karantina Wajib (Task 4.3)
 - **Konteks:** Pelamar membutuhkan penyimpanan CV privat, namun aplikasi belum memiliki layanan pemindaian malware yang terpasang.
 - **Keputusan:** Menerima PDF saja, maksimal 5 MB dan tiga dokumen per akun. Objek disimpan pada bucket Supabase `cv-vault` private, nama asli dienkripsi, metadata dilindungi RLS, serta setiap dokumen baru berstatus `PENDING_SCAN`. Akses unduh hanya untuk pemilik dan status `CLEAN`, melalui endpoint server yang mencatat audit dan mengalirkan file tanpa membocorkan URL storage. Batas Server Actions diatur ke 6 MB agar muat PDF 5 MB beserta multipart overhead.
-- **Konsekuensi:** Pemilik tidak dapat menaikkan status scan melalui publishable key/RLS. Scanner internal perlu diberi akses server tepercaya untuk memeriksa objek dan mengubah status sebelum dokumen dapat diunduh/dipakai melamar. Sampai scanner dipasang, semua file harus tetap tidak dapat digunakan. Kredensial service-role tidak pernah boleh masuk browser atau repository.
-- **Status implementasi:** Upload, daftar, hapus, karantina, batas file, audit, dan endpoint unduh pemilik selesai; scanner internal belum diimplementasikan. Migrasi `supabase/migrations/20261210231500_create_cv_vault.sql` harus diterapkan di Supabase.
+- **Konsekuensi:** Pemilik tidak dapat menaikkan status scan melalui publishable key/RLS. Worker Docker internal memerlukan service-role key hanya pada runtime scanner dan memeriksa file dengan ClamAV tanpa mengirim dokumen ke layanan scan pihak ketiga. Jika worker atau engine gagal, status tetap `PENDING_SCAN`. Kredensial service-role tidak pernah boleh masuk browser atau repository.
+- **Status implementasi:** Worker polling, validasi file/checksum, protokol ClamAV, dan Docker Compose telah dibuat; eksekusi kontainer belum diverifikasi karena Docker CLI tidak tersedia pada sesi pengembangan ini. Migrasi `supabase/migrations/20261210231500_create_cv_vault.sql` dan konfigurasi `.env.scanner` tetap prasyarat.
 
 ## Log Perubahan Dependensi
 - `2026-12-10`: Inisialisasi proyek dengan Next.js `16.5.1`, React `19.3.1`, Tailwind CSS `4.3.3`, TypeScript `^5`.

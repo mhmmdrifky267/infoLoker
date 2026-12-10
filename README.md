@@ -21,9 +21,20 @@ penyimpanan nomor WhatsApp terenkripsi.
 Brankas CV membutuhkan penerapan migrasi
 `supabase/migrations/20261210231500_create_cv_vault.sql` di Supabase SQL Editor. Migrasi ini membuat
 tabel metadata, RLS, batas tiga file, bucket private `cv-vault`, serta kebijakan storage.
-**Scanner internal belum tersedia:** dokumen akan tetap berstatus `PENDING_SCAN` dan tidak dapat
-diunduh/dilampirkan sampai worker tepercaya untuk memindai PDF dan menetapkan status bersih dibuat.
-Jangan pernah mengubah status menjadi `CLEAN` dari browser atau memakai service-role key di client.
+Scanner internal berjalan sebagai worker Docker Compose dengan ClamAV. Setelah migrasi CV diterapkan,
+salin `.env.scanner.example` menjadi `.env.scanner`, lalu isi `SUPABASE_URL` dan
+`SUPABASE_SERVICE_ROLE_KEY` dari pengaturan proyek Supabase. Jalankan:
+
+```powershell
+docker compose -f compose.cv-scanner.yml up --build -d
+docker compose -f compose.cv-scanner.yml logs -f cv-scanner clamav
+```
+
+Worker hanya menandai file `CLEAN` setelah validasi PDF/checksum dan jawaban bersih eksplisit dari
+ClamAV. Jika Docker, kredensial, atau engine belum siap, file tetap `PENDING_SCAN` dan tidak dapat
+diunduh/dilampirkan. ClamAV memperbarui database signature melalui internet, tetapi isi CV dipindai
+di jaringan Docker internal dan tidak diunggah ke layanan pemindaian pihak ketiga. Jangan pernah
+memasukkan `.env.scanner` atau service-role key ke repository, image, browser, atau chat.
 
 Perintah lain: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 

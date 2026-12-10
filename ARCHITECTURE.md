@@ -40,12 +40,14 @@ Saat mengimplementasikan database (disarankan PostgreSQL + Prisma/Drizzle), guna
   - File CV disimpan di bucket Supabase Storage `cv-vault` yang private; objek diberi key UUID per user dan tidak memakai URL publik.
   - Metadata menyimpan nama file yang dienkripsi AES-256-GCM; hanya PDF sampai 5 MB yang diterima, maksimal tiga dokumen per pelamar.
   - Setiap unggahan mulai dengan status `PENDING_SCAN`. Pemilik hanya boleh membaca metadata dan menghapus file miliknya; RLS tidak memberi pemilik hak mengubah status pemindaian.
+  - Worker internal Docker Compose mengambil dokumen pending dengan server-only service key, memeriksa metadata/checksum/PDF, lalu mengirim bytes ke ClamAV `INSTREAM` pada jaringan internal Docker. File tidak dikirim ke API pemindaian pihak ketiga dan port ClamAV tidak dipublikasikan ke host.
+  - Status berubah menjadi `CLEAN` hanya setelah semua pemeriksaan lolos dan ClamAV menjawab eksplisit `stream: OK`. Deteksi malware atau validasi gagal menjadi `INFECTED`; gangguan worker/ClamAV tetap `PENDING_SCAN` dan dicatat di log container.
   - Unduhan hanya melalui endpoint server `/api/files/cv/[id]` yang memverifikasi sesi pemilik dan status `CLEAN`, lalu mencatat audit sebelum mengirim file. Tidak ada akses unduh untuk status pending/terinfeksi.
   - Endpoint employer/application belum tersedia. Ketika modul lamaran dibuat, akses HRD harus memverifikasi:
     1. Sesi pengguna valid & akun perusahaan terverifikasi.
     2. Pelamar benar-benar melamar ke lowongan milik perusahaan tersebut.
     3. Memberi akses singkat dan mencatat peristiwa akses ke tabel `audit_logs`.
-  - Status `CLEAN` hanya boleh ditetapkan scanner internal memakai kredensial server tepercaya. Worker/scanner belum dipasang; hingga itu tersedia, file tetap di karantina dan tidak dapat diunduh atau dilampirkan.
+  - Status `CLEAN` hanya boleh ditetapkan scanner internal memakai kredensial server tepercaya. Service-role key disimpan pada `.env.scanner` lokal/secret store deployment dan hanya diberikan ke worker; tidak boleh berada di browser, image layer, atau repository.
 
 ### B. Keamanan Unggahan & Input
 - **Validasi File Ketat:** Periksa ekstensi, MIME type, dan *magic bytes* file untuk memastikan file benar-benar PDF (`%PDF`) atau DOCX valid, bukan skrip berbahaya yang disamarkan. Batas ukuran maksimal 5 MB.
