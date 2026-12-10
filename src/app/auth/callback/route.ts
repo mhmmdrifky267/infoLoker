@@ -17,5 +17,5 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/masuk?error=callback-failed", getSiteUrl()));
   }
 
-  return NextResponse.redirect(new URL("/loker", getSiteUrl()));
+  return NextResponse.redirect(new URL("/dashboard/pelamar", getSiteUrl()));
 }

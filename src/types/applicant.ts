@@ -13,8 +13,10 @@ export interface ApplicantPII {
 export interface ApplicantProfile {
   readonly userId: string;
   readonly fullName: string;
-  readonly cityCode: string;
-  readonly provinceCode: string;
+  readonly cityName: string;
+  readonly provinceName: string;
+  readonly cityCode?: string;
+  readonly provinceCode?: string;
   readonly headline?: string;
   readonly summary?: string;
   readonly skills: readonly string[];

@@ -69,7 +69,13 @@
 - **Keputusan:** Menggunakan Supabase Auth dan PostgreSQL; Next.js SSR memakai `@supabase/ssr` dengan cookie. Tabel profil menerapkan RLS berbasis `auth.uid()`. Konfigurasi URL dan anon key disediakan melalui environment; aplikasi tidak memakai service-role key untuk alur ini.
 - **Alasan:** Menyediakan auth/email confirmation dan PostgreSQL terkelola tanpa membuat sistem password dan session sendiri. RLS menjaga batas kepemilikan data jika query dilakukan melalui klien anon yang dibatasi.
 - **Konsekuensi:** Fitur persisten memerlukan proyek Supabase, konfigurasi redirect/email, serta penerapan migrasi SQL. Kredensial project tidak disimpan di repository. File CV pada tahap berikutnya wajib berada di private storage dan hanya diakses melalui server yang memverifikasi kepemilikan.
-- **Status implementasi:** Registrasi, login, callback verifikasi email, dan refresh sesi SSR diimplementasikan pada `2026-12-10`. Profil dan RLS schema dicatat sebagai commit/tahap terpisah.
+- **Status implementasi:** Registrasi, login, callback verifikasi email, dan refresh sesi SSR diimplementasikan pada `2026-12-10`. Profil dan RLS schema diterapkan pada bagian implementasi terpisah.
+
+## ADR-013: Profil Pelamar dengan RLS dan PII Terenkripsi (Task 4.2)
+- **Konteks:** Setelah autentikasi tersedia, pelamar memerlukan profil dasar tanpa meminta data identitas sensitif yang tidak diperlukan pada tahap awal.
+- **Keputusan:** Menyimpan nama, kota/provinsi, headline, ringkasan, dan daftar keahlian pada `applicant_profiles`; nomor WhatsApp dienkripsi dengan AES-256-GCM dan AAD user ID sebelum disimpan. Mengaktifkan RLS dengan kebijakan baca/tulis berbasis `auth.uid()`. Lokasi saat ini berupa nama bebas karena katalog kode wilayah belum tersedia sebagai modul runtime.
+- **Konsekuensi:** Profil hanya dapat dikelola akun pemilik melalui Server Action dan Supabase RLS. Migrasi SQL harus diterapkan di proyek Supabase; nomor WhatsApp memerlukan `PII_ENCRYPTION_KEY` 32-byte. Perlu migrasi lokasi terstruktur ketika master wilayah terverifikasi siap.
+- **Status implementasi:** Selesai pada `2026-12-10`; implementasi CV Vault dan lamaran tetap bagian selanjutnya.
 
 ## Log Perubahan Dependensi
 - `2026-12-10`: Inisialisasi proyek dengan Next.js `16.5.1`, React `19.3.1`, Tailwind CSS `4.3.3`, TypeScript `^5`.

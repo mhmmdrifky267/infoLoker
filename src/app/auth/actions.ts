@@ -41,7 +41,7 @@ export async function signUp(formData: FormData): Promise<void> {
     redirect("/daftar?notice=check-email");
   }
 
-  redirect("/loker");
+  redirect("/dashboard/pelamar");
 }
 
 export async function signIn(formData: FormData): Promise<void> {
@@ -62,7 +62,7 @@ export async function signIn(formData: FormData): Promise<void> {
     redirect("/masuk?error=invalid-credentials");
   }
 
-  redirect("/loker");
+  redirect("/dashboard/pelamar");
 }
 
 export async function signOut(): Promise<void> {

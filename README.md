@@ -14,7 +14,9 @@ Untuk registrasi dan login, buat proyek Supabase lalu isi `NEXT_PUBLIC_SUPABASE_
 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, dan `NEXT_PUBLIC_SITE_URL` di `.env.local`.
 Tambahkan `${NEXT_PUBLIC_SITE_URL}/auth/callback` ke daftar Redirect URLs pada Supabase Auth.
 Jangan masukkan service-role/secret key ke aplikasi atau repository. Fitur profil baru aktif
-setelah migrasi SQL dan kebijakan RLS diterapkan.
+setelah migrasi `supabase/migrations/20261210224000_create_applicant_profiles.sql` dan kebijakan
+RLS diterapkan di Supabase. Isi `PII_ENCRYPTION_KEY` dengan 64 karakter hex acak untuk mengaktifkan
+penyimpanan nomor WhatsApp terenkripsi.
 
 Perintah lain: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
