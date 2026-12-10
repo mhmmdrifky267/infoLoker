@@ -41,6 +41,7 @@ Saat mengimplementasikan database (disarankan PostgreSQL + Prisma/Drizzle), guna
   - Metadata menyimpan nama file yang dienkripsi AES-256-GCM; hanya PDF sampai 5 MB yang diterima, maksimal tiga dokumen per pelamar.
   - Setiap unggahan mulai dengan status `PENDING_SCAN`. Pemilik hanya boleh membaca metadata dan menghapus file miliknya; RLS tidak memberi pemilik hak mengubah status pemindaian.
   - Worker internal Docker Compose mengambil dokumen pending dengan server-only service key, memeriksa metadata/checksum/PDF, lalu mengirim bytes ke ClamAV `INSTREAM` pada jaringan internal Docker. File tidak dikirim ke API pemindaian pihak ketiga dan port ClamAV tidak dipublikasikan ke host.
+  - Role PostgreSQL `service_role` diberi `SELECT` atas metadata CV dan `UPDATE` hanya pada kolom `virus_scan_status`; worker tidak mengubah kepemilikan atau kolom metadata lainnya.
   - Status berubah menjadi `CLEAN` hanya setelah semua pemeriksaan lolos dan ClamAV menjawab eksplisit `stream: OK`. Deteksi malware atau validasi gagal menjadi `INFECTED`; gangguan worker/ClamAV tetap `PENDING_SCAN` dan dicatat di log container.
   - Unduhan hanya melalui endpoint server `/api/files/cv/[id]` yang memverifikasi sesi pemilik dan status `CLEAN`, lalu mencatat audit sebelum mengirim file. Tidak ada akses unduh untuk status pending/terinfeksi.
   - Endpoint employer/application belum tersedia. Ketika modul lamaran dibuat, akses HRD harus memverifikasi:

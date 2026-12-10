@@ -38,6 +38,8 @@ create policy "Applicants can delete their own CV metadata"
   using ((select auth.uid()) = applicant_id);
 
 grant select, insert, delete on public.cv_documents to authenticated;
+grant select on public.cv_documents to service_role;
+grant update (virus_scan_status) on public.cv_documents to service_role;
 
 create or replace function public.enforce_cv_document_limit()
 returns trigger

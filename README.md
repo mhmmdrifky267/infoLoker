@@ -22,7 +22,16 @@ Brankas CV membutuhkan penerapan migrasi
 `supabase/migrations/20261210231500_create_cv_vault.sql` di Supabase SQL Editor. Migrasi ini membuat
 tabel metadata, RLS, batas tiga file, bucket private `cv-vault`, serta kebijakan storage.
 Scanner internal berjalan sebagai worker Docker Compose dengan ClamAV. Setelah migrasi CV diterapkan,
-salin `.env.scanner.example` menjadi `.env.scanner`, lalu isi `SUPABASE_URL` dan
+pastikan `service_role` memiliki hak `SELECT` serta hak `UPDATE` hanya pada kolom `virus_scan_status`
+di `public.cv_documents` (grant ini ada pada migrasi terbaru). Jika migrasi sudah sempat dijalankan
+sebelum grant tersebut ditambahkan, jalankan di SQL Editor:
+
+```sql
+grant select on public.cv_documents to service_role;
+grant update (virus_scan_status) on public.cv_documents to service_role;
+```
+
+Kemudian salin `.env.scanner.example` menjadi `.env.scanner`, lalu isi `SUPABASE_URL` dan
 `SUPABASE_SERVICE_ROLE_KEY` dari pengaturan proyek Supabase. Jalankan:
 
 ```powershell
