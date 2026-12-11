@@ -113,6 +113,12 @@
 - **Konsekuensi:** Migrasi harus diterapkan sebelum UI aktif. Perusahaan belum terverifikasi mendapat penolakan oleh RLS maupun UX. Tidak ada pencarian publik real atau jurnal keputusan moderator lowongan sampai fase administrasi dilanjutkan.
 - **Status implementasi:** UI dan migrasi manajemen lowongan dibuat pada `2026-12-11`; penerapan dan pengujian RLS menyusul.
 
+## ADR-020: Satu Akun dengan Dua Mode Pelamar dan Pemberi Kerja
+- **Konteks:** Pengguna mungkin membutuhkan mencari kerja terlebih dahulu, lalu membuka UMKM/perusahaan menggunakan identitas Supabase yang sama.
+- **Keputusan:** Tidak membuat role global atau akun terpisah saat registrasi. Profil pelamar tetap berada di `applicant_profiles`; profil perusahaan berada di `companies` dan ditautkan ke pemilik `auth.uid()`. UI menampilkan mode pelamar/perusahaan sebagai navigasi, bukan pindah identitas autentikasi.
+- **Konsekuensi:** Satu akun dapat memiliki kedua profil; perusahaan hanya aktif setelah `companies.owner_user_id` terisi. Kepemilikan, status verifikasi, dan dashboard employer dipisahkan melalui RLS serta pemeriksaan server. User dapat berpindah mode tanpa login ulang.
+- **Status implementasi:** Penautan mode pelamar/perusahaan ditambahkan pada `2026-12-11`.
+
 ## Log Perubahan Dependensi
 - `2026-12-10`: Inisialisasi proyek dengan Next.js `16.5.1`, React `19.3.1`, Tailwind CSS `4.3.3`, TypeScript `^5`.
 - `2026-12-10`: Tambah devDependency `@tailwindcss/turbopack@4.3.5` (loader Tailwind untuk Turbopack, sesuai dokumentasi Next.js 16), `eslint@^9`, `eslint-config-next@16.5.1`, `@types/*`. Tanpa dependensi runtime tambahan.

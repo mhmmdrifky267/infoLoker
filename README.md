@@ -62,6 +62,12 @@ Verifikasi dokumen perusahaan memerlukan
 dokumen pending, tetapi hanya moderator tepercaya dengan service-role credential yang boleh menyetujui
 atau menolak dokumen dan mengubah `verification_tier` perusahaan.
 
+Satu akun Supabase dapat menjadi pelamar dan pemberi kerja sekaligus. Registrasi/login tidak memisahkan
+akun per role. Profil pelamar berada di `applicant_profiles`, sedangkan perusahaan milik akun yang sama
+berada di `companies` dan dapat dibuka dari mode perusahaan. Menu Mode Pelamar dan Mode Perusahaan hanya
+memindahkan dashboard; identitas Supabase dan seluruh RLS tetap memakai `auth.uid()`. Otorisasi perusahaan
+tetap memerlukan kepemilikan `owner_user_id` dan status verifikasi yang sesuai.
+
 Moderasi memerlukan penerapan
 `supabase/migrations/20261211030000_company_verification_moderation.sql`, lalu menambahkan satu
 `auth.users.id` ke tabel `public.app_admins` melalui Supabase Dashboard atau SQL Editor. Jangan buat

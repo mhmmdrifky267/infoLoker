@@ -38,6 +38,15 @@ export default async function ApplicantDashboardPage() {
       ? 0
       : (applicationCount ?? 0);
 
+  const { data: company } = await supabase
+    .from("companies")
+    .select("id, name, verification_tier")
+    .eq("owner_user_id", userId)
+    .maybeSingle();
+  const employerHref = company
+    ? "/dashboard/perusahaan"
+    : "/perusahaan/daftar";
+
   return (
     <>
       <SiteHeader variant="applicant" />
@@ -111,12 +120,18 @@ export default async function ApplicantDashboardPage() {
 
             <article className="dashboard-card dashboard-card--letter">
               <div className="dashboard-card__topline">
-                <span className="dashboard-card__index">04 / PERSIAPAN</span>
-                <span className="dashboard-card__mark" aria-hidden="true">01</span>
+                <span className="dashboard-card__index">04 / PEMBERI KERJA</span>
+                <span className="dashboard-card__mark" aria-hidden="true">PT</span>
               </div>
-              <h2>Surat lamaran</h2>
-              <p>Bagian untuk menyiapkan surat pengantar akan tersedia bersama alur pengiriman lamaran.</p>
-              <span className="dashboard-card__coming">Segera tersedia</span>
+              <h2>{company ? "Mode perusahaan" : "Buka mode pemberi kerja"}</h2>
+              <p>
+                {company
+                  ? `${company.name} · ${company.verification_tier}`
+                  : "Gunakan akun yang sama untuk mendaftarkan UMKM, PT, CV, BUMN, atau instansi."}
+              </p>
+              <Link className="dashboard-card__link" href={employerHref}>
+                {company ? "Kelola perusahaan" : "Daftarkan perusahaan"} <span aria-hidden="true">→</span>
+              </Link>
             </article>
           </section>
 

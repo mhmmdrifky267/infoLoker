@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { signOut } from "@/app/auth/actions";
 
-export function SiteHeader({ variant = "public" }: { variant?: "public" | "applicant" }) {
+export function SiteHeader({
+  variant = "public",
+}: {
+  variant?: "public" | "applicant" | "employer";
+}) {
   return (
     <header className="site-header">
       <div className="shell site-header__inner">
@@ -13,8 +17,13 @@ export function SiteHeader({ variant = "public" }: { variant?: "public" | "appli
         </Link>
 
         <nav className="main-nav" aria-label="Navigasi utama">
-          {variant === "applicant" ? (
-            <Link href="/loker">Cari Lowongan</Link>
+          {variant === "applicant" || variant === "employer" ? (
+            <>
+              <Link href="/loker">Cari Lowongan</Link>
+              {variant === "employer" && (
+                <Link href="/dashboard/perusahaan">Mode Perusahaan</Link>
+              )}
+            </>
           ) : (
             <>
               <Link href="/loker">Cari Lowongan</Link>
@@ -24,8 +33,16 @@ export function SiteHeader({ variant = "public" }: { variant?: "public" | "appli
           )}
         </nav>
 
-        {variant === "applicant" ? (
+        {variant === "applicant" || variant === "employer" ? (
           <div className="header-actions">
+            <Link className="text-link" href="/dashboard/pelamar">
+              Mode Pelamar
+            </Link>
+            {variant === "applicant" && (
+              <Link className="text-link" href="/dashboard/perusahaan">
+                Mode Perusahaan
+              </Link>
+            )}
             <form action={signOut}>
               <button className="button button--small button--outline" type="submit">Keluar</button>
             </form>

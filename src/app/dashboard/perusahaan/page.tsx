@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/layout/site-header";
+import { EmployerDashboardNav } from "@/components/layout/employer-dashboard-nav";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Dashboard perusahaan" };
@@ -24,7 +25,7 @@ export default async function CompanyDashboardPage() {
   if (error?.code === "42P01" || error?.code === "PGRST205") {
     return (
       <>
-        <SiteHeader variant="applicant" />
+        <SiteHeader variant="employer" />
         <main className="company-dashboard">
           <div className="shell company-shell">
             <p className="auth-message auth-message--error" role="alert">
@@ -41,9 +42,10 @@ export default async function CompanyDashboardPage() {
 
   return (
     <>
-      <SiteHeader variant="applicant" />
+      <SiteHeader variant="employer" />
       <main className="company-dashboard">
         <div className="shell company-shell">
+          <EmployerDashboardNav active="overview" />
           <header className="company-dashboard-heading">
             <div>
               <p className="eyebrow eyebrow--plain">Ruang pemberi kerja</p>

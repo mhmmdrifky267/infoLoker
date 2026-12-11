@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/layout/site-header";
+import { EmployerDashboardNav } from "@/components/layout/employer-dashboard-nav";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { saveCompany } from "./actions";
 
@@ -37,9 +38,10 @@ export default async function RegisterCompanyPage({
 
   return (
     <>
-      <SiteHeader variant="applicant" />
+      <SiteHeader variant="employer" />
       <main className="company-page">
         <div className="shell company-shell">
+          <EmployerDashboardNav active="company" />
           <nav className="company-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Beranda</Link>
             <span>/</span>

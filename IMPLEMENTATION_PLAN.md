@@ -53,6 +53,13 @@ Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/bu
 - [x] Lamaran pelamar: CV bersih, surat/catatan terenkripsi, snapshot lowongan dummy, pencegahan duplikat
 - [x] Application tracker dengan status awal SUBMITTED dan riwayat pelamar
 
+### Model Akun Dua Peran
+- [x] Satu akun Supabase dipakai untuk pelamar dan pemberi kerja
+- [x] Tidak ada registrasi akun terpisah atau pemilihan role yang mengubah identitas login
+- [x] Profil pelamar dan profil perusahaan disimpan terpisah pada tabel yang sama milik `auth.uid()`
+- [x] Navigasi mode pelamar dan mode perusahaan tersedia di seluruh dashboard
+- [x] Otorisasi perusahaan tetap berbasis kepemilikan perusahaan dan status verifikasi
+
 ## Tahap 5 - Employer dan Admin
 - [ ] Jalankan migrasi perusahaan dan uji registrasi employer
 - [x] Registrasi perusahaan dasar dengan status UNVERIFIED dan NIB/NPWP sebagai hash

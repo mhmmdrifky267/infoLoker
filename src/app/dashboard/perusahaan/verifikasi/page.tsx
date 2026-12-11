@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/layout/site-header";
+import { EmployerDashboardNav } from "@/components/layout/employer-dashboard-nav";
 import { decryptPii, loadPiiKey } from "@/lib/security/pii-crypto";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -61,7 +62,7 @@ export default async function CompanyVerificationPage({
   if (companyError?.code === "42P01" || companyError?.code === "PGRST205") {
     return (
       <>
-        <SiteHeader variant="applicant" />
+        <SiteHeader variant="employer" />
         <main className="company-verification-page">
           <div className="shell company-shell">
             <p className="auth-message auth-message--error" role="alert">
@@ -97,9 +98,10 @@ export default async function CompanyVerificationPage({
 
   return (
     <>
-      <SiteHeader variant="applicant" />
+      <SiteHeader variant="employer" />
       <main className="company-verification-page">
         <div className="shell company-shell">
+          <EmployerDashboardNav active="verification" />
           <nav className="company-breadcrumb" aria-label="Breadcrumb">
             <Link href="/dashboard/perusahaan">Dashboard perusahaan</Link>
             <span>/</span>
