@@ -91,7 +91,10 @@ export default async function CompanyVerificationModerationPage({
               <h1>Moderasi verifikasi</h1>
               <p>Tinjau dokumen legalitas, lalu setujui atau tolak dengan catatan audit.</p>
             </div>
-            <span className="company-tier">{pendingDocuments.length} menunggu</span>
+            <div>
+              <Link className="button button--outline" href="/admin/lowongan">Moderasi lowongan</Link>
+              <span className="company-tier">{pendingDocuments.length} menunggu</span>
+            </div>
           </header>
 
           {query.error && (

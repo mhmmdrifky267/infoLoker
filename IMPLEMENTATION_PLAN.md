@@ -65,13 +65,12 @@ Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/bu
 - [x] Registrasi perusahaan dasar dengan status UNVERIFIED dan NIB/NPWP sebagai hash
 - [ ] Terapkan migrasi dokumen verifikasi dan uji antrean private
 - [x] Upload dokumen legalitas PDF private; status review PENDING dan tidak dapat disetujui pemilik
-- [ ] Workflow moderator untuk APPROVED/REJECTED dan perubahan tier perusahaan
+- [x] Workflow moderator untuk APPROVED/REJECTED dan perubahan tier perusahaan
 - [x] Workflow moderator internal dengan RPC atomik APPROVED/REJECTED dan audit
 - [ ] Terapkan migrasi lowongan dan uji draft/pengajuan moderasi
 - [x] Manajemen lowongan employer: draft, status moderasi, tutup lowongan, dan RLS kepemilikan perusahaan
+- [ ] Terapkan migrasi moderasi lowongan dan uji approve/reject serta RLS
 - [ ] Terapkan migrasi review lamaran dan uji RLS/status recruiter
 - [x] Antrean lamaran employer, pembaruan status terotorisasi, dan akses CV melalui verifikasi lamaran/perusahaan
-- [x] Manajemen lowongan employer: draft, status moderasi, tutup lowongan, dan RLS kepemilikan perusahaan
-- [ ] Manajemen lowongan
-- [ ] Review pelamar
-- [ ] Moderasi, laporan, dan audit log
+- [x] Moderasi publikasi lowongan dengan antrean admin, keputusan atomik, dan catatan penolakan
+- [ ] Laporan lowongan dan dashboard audit

@@ -64,6 +64,9 @@ export async function saveJob(formData: FormData): Promise<void> {
   }
 
   const jobId = text(formData, "jobId");
+  if (jobId && !/^[0-9a-f-]{36}$/i.test(jobId)) {
+    redirect(`${PAGE}?error=invalid-job`);
+  }
   const title = text(formData, "title");
   const industryCode = text(formData, "industryCode");
   const cityName = text(formData, "cityName");
@@ -122,7 +125,8 @@ export async function saveJob(formData: FormData): Promise<void> {
   };
 
   let error;
-  if (jobId && /^[0-9a-f-]{36}$/i.test(jobId)) {
+  let updated = false;
+  if (jobId) {
     const updatePayload = {
       title: payload.title,
       slug: payload.slug,
@@ -135,7 +139,6 @@ export async function saveJob(formData: FormData): Promise<void> {
       salary_max: payload.salary_max,
       salary_visibility: payload.salary_visibility,
       description_sanitized: payload.description_sanitized,
-      status: payload.status,
       source_name: payload.source_name,
       external_url: payload.external_url,
     };
@@ -143,8 +146,14 @@ export async function saveJob(formData: FormData): Promise<void> {
       .from("jobs")
       .update(updatePayload)
       .eq("id", jobId)
-      .eq("company_id", company.id);
+      .eq("company_id", company.id)
+      .select("id")
+      .maybeSingle();
     error = result.error;
+    if (!result.error && !result.data) {
+      redirect(`${PAGE}?error=save-failed`);
+    }
+    updated = !result.error;
   } else {
     const result = await supabase.from("jobs").insert(payload);
     error = result.error;
@@ -163,18 +172,18 @@ export async function saveJob(formData: FormData): Promise<void> {
   const requestHeaders = await headers();
   await recordSupabaseAudit(supabase, {
     actorUserId: ownerUserId,
-    action: "CREATE_JOB",
+    action: updated ? "UPDATE_JOB" : "CREATE_JOB",
     targetType: "job",
     targetId: jobId || slug,
     ip: requestHeaders.get("x-real-ip") ?? "unknown",
     userAgent: requestHeaders.get("user-agent") ?? "",
   });
 
-  redirect(`${PAGE}?saved=1`);
+  redirect(`${PAGE}?saved=1${updated ? "&updated=1" : ""}`);
 }
 
 export async function publishJob(formData: FormData): Promise<void> {
-  const { supabase, ownerUserId, company, verified } = await getVerifiedCompany();
+  const { supabase, ownerUserId, verified } = await getVerifiedCompany();
   if (!verified) {
     redirect(`${PAGE}?error=not-verified`);
   }
@@ -184,16 +193,14 @@ export async function publishJob(formData: FormData): Promise<void> {
     redirect(`${PAGE}?error=invalid-job`);
   }
 
-  const { error } = await supabase
-    .from("jobs")
-    .update({
-      status: "PENDING_REVIEW",
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", jobId)
-    .eq("company_id", company.id);
+  const { error } = await supabase.rpc("submit_job_for_review", {
+    job_id: jobId,
+  });
 
   if (error) {
+    if (error.code === "22023") {
+      redirect(`${PAGE}?error=invalid-job`);
+    }
     redirect(`${PAGE}?error=publish-failed`);
   }
 
@@ -211,20 +218,21 @@ export async function publishJob(formData: FormData): Promise<void> {
 }
 
 export async function closeJob(formData: FormData): Promise<void> {
-  const { supabase, ownerUserId, company } = await getVerifiedCompany();
+  const { supabase, ownerUserId } = await getVerifiedCompany();
   const jobId = text(formData, "jobId");
 
   if (!/^[0-9a-f-]{36}$/i.test(jobId)) {
     redirect(`${PAGE}?error=invalid-job`);
   }
 
-  const { error } = await supabase
-    .from("jobs")
-    .update({ status: "CLOSED", updated_at: new Date().toISOString() })
-    .eq("id", jobId)
-    .eq("company_id", company.id);
+  const { error } = await supabase.rpc("close_employer_job", {
+    job_id: jobId,
+  });
 
   if (error) {
+    if (error.code === "22023") {
+      redirect(`${PAGE}?error=invalid-job`);
+    }
     redirect(`${PAGE}?error=close-failed`);
   }
 

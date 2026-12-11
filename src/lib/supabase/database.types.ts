@@ -116,6 +116,9 @@ export type JobRow = {
   salary_visibility: string;
   description_sanitized: string;
   status: string;
+  moderation_note: string | null;
+  moderated_by: string | null;
+  moderated_at: string | null;
   source_type: string;
   source_name: string;
   external_url: string | null;
@@ -370,6 +373,22 @@ export interface Database {
         Args: {
           application_id: string;
           next_status: string;
+        };
+        Returns: undefined;
+      };
+      submit_job_for_review: {
+        Args: { job_id: string };
+        Returns: undefined;
+      };
+      close_employer_job: {
+        Args: { job_id: string };
+        Returns: undefined;
+      };
+      review_job_moderation: {
+        Args: {
+          job_id: string;
+          decision: string;
+          note?: string | null;
         };
         Returns: undefined;
       };

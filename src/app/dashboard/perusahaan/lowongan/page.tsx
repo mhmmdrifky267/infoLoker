@@ -10,7 +10,9 @@ export const metadata: Metadata = { title: "Manajemen lowongan" };
 
 type SearchParams = Promise<{
   error?: string;
+  edit?: string;
   saved?: string;
+  updated?: string;
   "submitted-review"?: string;
   closed?: string;
 }>;
@@ -21,6 +23,7 @@ const errors: Record<string, string> = {
   "duplicate-job": "Judul/slug lowongan sama sudah digunakan untuk perusahaan ini.",
   "migration-required": "Migrasi lowongan belum diterapkan di Supabase.",
   "save-failed": "Lowongan belum berhasil disimpan.",
+  "edit-unavailable": "Lowongan ini tidak dapat diedit lagi.",
   "invalid-job": "Lowongan tidak valid.",
   "publish-failed": "Pengajuan publikasi gagal.",
   "close-failed": "Lowongan belum berhasil ditutup.",
@@ -30,6 +33,7 @@ const labels: Record<string, string> = {
   DRAFT: "Draft",
   PENDING_REVIEW: "Menunggu moderasi",
   PUBLISHED: "Dipublikasikan",
+  REJECTED: "Perlu diperbaiki",
   CLOSED: "Ditutup",
   FLAGGED: "Ditandai",
 };
@@ -77,7 +81,7 @@ export default async function EmployerJobsPage({
 
   const { data: jobs, error: jobsError } = await supabase
     .from("jobs")
-    .select("id, title, slug, city_name, province_name, status, work_mode, employment_type, salary_min, salary_max, created_at")
+    .select("id, title, slug, industry_code, city_name, province_name, status, work_mode, employment_type, salary_min, salary_max, salary_visibility, description_sanitized, external_url, moderation_note, created_at")
     .eq("company_id", company.id)
     .order("created_at", { ascending: false });
 
@@ -90,6 +94,9 @@ export default async function EmployerJobsPage({
 
   const jobRows = jobs ?? [];
   const isVerified = company.verification_tier.startsWith("VERIFIED_");
+  const editingJob = query.edit
+    ? jobRows.find((job) => job.id === query.edit && ["DRAFT", "REJECTED"].includes(job.status))
+    : undefined;
 
   return (
     <>
@@ -120,13 +127,20 @@ export default async function EmployerJobsPage({
             </p>
           )}
           {query.saved === "1" && (
-            <p className="auth-message auth-message--success" role="status">Draft lowongan berhasil disimpan.</p>
+            <p className="auth-message auth-message--success" role="status">
+              {query.updated === "1"
+                ? "Perubahan lowongan tersimpan. Ajukan kembali untuk moderasi."
+                : "Draft lowongan berhasil disimpan."}
+            </p>
           )}
           {query["submitted-review"] === "1" && (
             <p className="auth-message auth-message--success" role="status">Lowongan diajukan untuk moderasi.</p>
           )}
           {query.closed === "1" && (
             <p className="auth-message auth-message--success" role="status">Lowongan berhasil ditutup.</p>
+          )}
+          {query.edit && !editingJob && (
+            <p className="auth-message auth-message--error" role="alert">{errors["edit-unavailable"]}</p>
           )}
 
           <div className="employer-jobs-layout">
@@ -156,6 +170,9 @@ export default async function EmployerJobsPage({
                       </span>
                       <h3>{job.title}</h3>
                       <p>{job.city_name}, {job.province_name} · {job.work_mode} · {job.employment_type}</p>
+                      {job.status === "REJECTED" && job.moderation_note && (
+                        <small>Catatan moderator: {job.moderation_note}</small>
+                      )}
                       {job.salary_min !== null && job.salary_max !== null && (
                         <small>
                           Rp {job.salary_min.toLocaleString("id-ID")} – Rp {job.salary_max.toLocaleString("id-ID")}
@@ -163,10 +180,13 @@ export default async function EmployerJobsPage({
                       )}
                     </div>
                     <div className="employer-job-actions">
-                      {job.status === "DRAFT" && isVerified && (
+                      {(job.status === "DRAFT" || job.status === "REJECTED") && (
+                        <Link href={`/dashboard/perusahaan/lowongan?edit=${job.id}`}>Edit</Link>
+                      )}
+                      {(job.status === "DRAFT" || job.status === "REJECTED") && isVerified && (
                         <form action={publishJob}>
                           <input name="jobId" type="hidden" value={job.id} />
-                          <button type="submit">Ajukan Publikasi</button>
+                          <button type="submit">{job.status === "REJECTED" ? "Ajukan Ulang" : "Ajukan Publikasi"}</button>
                         </form>
                       )}
                       {(job.status === "PUBLISHED" || job.status === "PENDING_REVIEW") && (
@@ -182,7 +202,7 @@ export default async function EmployerJobsPage({
             </section>
 
             <aside className="employer-job-form">
-              <h2>Buat lowongan baru</h2>
+              <h2>{editingJob ? "Perbarui lowongan" : "Buat lowongan baru"}</h2>
               {!isVerified ? (
                 <div className="apply-no-cv">
                   <p>Publikasi dan draft lowongan dibatasi sampai perusahaan terverifikasi.</p>
@@ -192,28 +212,29 @@ export default async function EmployerJobsPage({
                 <p className="employer-job-note">Migrasi lowongan harus diterapkan dulu.</p>
               ) : (
                 <form action={saveJob}>
+                  {editingJob && <input name="jobId" type="hidden" value={editingJob.id} />}
                   <label>
                     <span>Judul posisi</span>
-                    <input maxLength={160} name="title" minLength={5} required />
+                    <input defaultValue={editingJob?.title} maxLength={160} name="title" minLength={5} required />
                   </label>
                   <label>
                     <span>Bidang industri</span>
-                    <input maxLength={100} name="industryCode" required />
+                    <input defaultValue={editingJob?.industry_code} maxLength={100} name="industryCode" required />
                   </label>
                   <div>
                     <label>
                       <span>Kota/Kabupaten</span>
-                      <input maxLength={100} name="cityName" defaultValue={company.name ? "" : ""} required />
+                      <input defaultValue={editingJob?.city_name} maxLength={100} name="cityName" required />
                     </label>
                     <label>
                       <span>Provinsi</span>
-                      <input maxLength={100} name="provinceName" required />
+                      <input defaultValue={editingJob?.province_name} maxLength={100} name="provinceName" required />
                     </label>
                   </div>
                   <div>
                     <label>
                       <span>Mode kerja</span>
-                      <select name="workMode" required>
+                      <select defaultValue={editingJob?.work_mode ?? "ONSITE"} name="workMode" required>
                         <option value="ONSITE">Onsite</option>
                         <option value="HYBRID">Hybrid</option>
                         <option value="REMOTE">Remote</option>
@@ -221,7 +242,7 @@ export default async function EmployerJobsPage({
                     </label>
                     <label>
                       <span>Tipe kerja</span>
-                      <select name="employmentType" required>
+                      <select defaultValue={editingJob?.employment_type ?? "FULL_TIME"} name="employmentType" required>
                         <option value="FULL_TIME">Penuh waktu</option>
                         <option value="PART_TIME">Paruh waktu</option>
                         <option value="CONTRACT">Kontrak</option>
@@ -233,16 +254,16 @@ export default async function EmployerJobsPage({
                   <div>
                     <label>
                       <span>Gaji minimum</span>
-                      <input inputMode="numeric" name="salaryMin" placeholder="Kosongkan bila dirahasiakan" />
+                      <input defaultValue={editingJob?.salary_min ?? ""} inputMode="numeric" name="salaryMin" placeholder="Kosongkan bila dirahasiakan" />
                     </label>
                     <label>
                       <span>Gaji maksimum</span>
-                      <input inputMode="numeric" name="salaryMax" placeholder="Kosongkan bila dirahasiakan" />
+                      <input defaultValue={editingJob?.salary_max ?? ""} inputMode="numeric" name="salaryMax" placeholder="Kosongkan bila dirahasiakan" />
                     </label>
                   </div>
                   <label>
                     <span>Tampilan gaji</span>
-                    <select name="salaryVisibility" required>
+                    <select defaultValue={editingJob?.salary_visibility ?? "RANGE"} name="salaryVisibility" required>
                       <option value="RANGE">Rentang</option>
                       <option value="EXACT">Angka tepat</option>
                       <option value="ESTIMATED_UMK">Estimasi UMK/UMP</option>
@@ -250,13 +271,15 @@ export default async function EmployerJobsPage({
                   </label>
                   <label>
                     <span>Deskripsi</span>
-                    <textarea maxLength={10000} minLength={20} name="description" rows={8} required />
+                    <textarea defaultValue={editingJob?.description_sanitized} maxLength={10000} minLength={20} name="description" rows={8} required />
                   </label>
                   <label>
                     <span>URL sumber <small>(opsional)</small></span>
-                    <input maxLength={2048} name="externalUrl" placeholder="https://" type="url" />
+                    <input defaultValue={editingJob?.external_url ?? ""} maxLength={2048} name="externalUrl" placeholder="https://" type="url" />
                   </label>
-                  <button className="button button--accent" type="submit">Simpan sebagai Draft</button>
+                  <button className="button button--accent" type="submit">
+                    {editingJob ? "Simpan perubahan" : "Simpan sebagai Draft"}
+                  </button>
                 </form>
               )}
             </aside>

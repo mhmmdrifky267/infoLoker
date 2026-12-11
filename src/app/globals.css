@@ -2520,6 +2520,13 @@ h1, h2, h3 {
   font-size: 9px;
 }
 .moderation-document__meta strong { margin-top: 7px; font-size: 10px; }
+.moderation-job-description {
+  max-height: 180px;
+  overflow: auto;
+  border-left: 2px solid var(--color-rule);
+  padding-left: 10px;
+  white-space: pre-wrap;
+}
 
 .moderation-review {
   display: grid;
@@ -2653,7 +2660,8 @@ h1, h2, h3 {
 }
 
 .employer-job-status--closed,
-.employer-job-status--flagged {
+.employer-job-status--flagged,
+.employer-job-status--rejected {
   border-color: #e2b8ad;
   background: #fcf1ee;
   color: #8c3324;

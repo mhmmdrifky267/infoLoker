@@ -12,7 +12,9 @@ export type AuditAction =
   | "PUBLISH_JOB"
   | "CLOSE_JOB"
   | "VERIFY_COMPANY"
-  | "FLAG_JOB";
+  | "FLAG_JOB"
+  | "MODERATE_JOB"
+  | "UPDATE_JOB";
 
 export interface AuditEvent {
   readonly id: string;

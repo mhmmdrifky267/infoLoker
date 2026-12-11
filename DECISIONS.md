@@ -125,6 +125,12 @@
 - **Konsekuensi:** Lamaran dummy tidak memiliki perusahaan real sehingga tidak masuk antrean employer produksi. Lamaran real hanya bisa dikirim dan ditautkan setelah lowongan nyata tersedia melalui migration/connector. Audit pemilik CV mencatat unduh oleh pelamar; akses employer mencatat `VIEW_CV`.
 - **Status implementasi:** UI review, RPC status, and CV access guard dibuat pada `2026-12-11`; migrasi dan pengujian Supabase menyusul penerapan SQL.
 
+## ADR-022: Moderasi Lowongan dengan RPC dan Transisi Status Terbatas
+- **Konteks:** Lowongan perusahaan harus ditinjau sebelum publikasi; pemilik tidak boleh menulis status moderasi langsung atau mengubah isi setelah pengajuan tanpa tinjauan ulang.
+- **Keputusan:** Menambahkan antrean admin, RPC `review_job_moderation`, catatan penolakan, serta RPC terotorisasi bagi employer untuk mengajukan/menutup lowongan. Hak UPDATE tabel dibatasi ke kolom konten draft/ditolak, dan status publikasi hanya dapat berubah melalui alur moderasi.
+- **Konsekuensi:** Moderator harus terdaftar pada `app_admins`; migrasi `20261211060000_moderate_employer_jobs.sql` wajib diterapkan setelah tabel lowongan tersedia. Penolakan memerlukan alasan dan employer dapat memperbaiki konten lalu mengajukan ulang.
+- **Status implementasi:** Antrean admin, aksi server, RPC, RLS/grant, dan UX pengajuan ulang dibuat pada `2026-12-11`; penerapan migrasi dan uji Supabase runtime menyusul.
+
 ## Log Perubahan Dependensi
 - `2026-12-10`: Inisialisasi proyek dengan Next.js `16.5.1`, React `19.3.1`, Tailwind CSS `4.3.3`, TypeScript `^5`.
 - `2026-12-10`: Tambah devDependency `@tailwindcss/turbopack@4.3.5` (loader Tailwind untuk Turbopack, sesuai dokumentasi Next.js 16), `eslint@^9`, `eslint-config-next@16.5.1`, `@types/*`. Tanpa dependensi runtime tambahan.

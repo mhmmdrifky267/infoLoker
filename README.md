@@ -80,11 +80,15 @@ ke perusahaan/lowongan saat lamaran real tersedia, memberi employer hanya akses 
 lamaran miliknya, dan menyediakan RPC pembaruan status. Lamaran dummy tidak memiliki perusahaan
 real dan harus tetap terlabel sebagai contoh; mereka tidak masuk antrean employer produksi.
 
-Manajemen lowongan memerlukan
-`supabase/migrations/20261211040000_create_employer_jobs.sql`. Migrasi ini membuat tabel lowongan
-dengan RLS kepemilikan perusahaan, status draft/moderasi, dan trigger yang mencegah pemilik mengubah
-lowongan langsung menjadi `PUBLISHED`. Hanya service-role/admin trusted yang boleh menerbitkan
-lowongan setelah moderasi.
+Manajemen lowongan memerlukan migrasi
+`supabase/migrations/20261211040000_create_employer_jobs.sql` lalu
+`supabase/migrations/20261211060000_moderate_employer_jobs.sql`. Migrasi kedua membatasi perubahan
+status melalui RPC: employer terverifikasi dapat mengirim draft untuk ditinjau atau menutup
+lowongannya, sedangkan administrator pada `app_admins` dapat menyetujui/menolak melalui
+`/admin/lowongan`. Penolakan wajib disertai catatan dan dapat diperbaiki sebelum diajukan ulang.
+Jalankan semua migrasi database satu kali sesuai urutan timestamp di Supabase SQL Editor (termasuk
+migrasi review lamaran di antara keduanya); jangan masukkan
+service-role key ke aplikasi browser.
 
 Perintah lain: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
