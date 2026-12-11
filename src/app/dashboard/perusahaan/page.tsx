@@ -80,8 +80,8 @@ export default async function CompanyDashboardPage() {
               <article>
                 <span>03 / LOWONGAN</span>
                 <h2>Manajemen lowongan</h2>
-                <p>Publikasi lowongan real akan tersedia setelah data perusahaan dan verifikasi tersambung.</p>
-                <span className="company-coming">Segera tersedia</span>
+                <p>Buat draft dan ajukan lowongan untuk moderasi setelah perusahaan terverifikasi.</p>
+                <Link href="/dashboard/perusahaan/lowongan">Kelola lowongan →</Link>
               </article>
               <article>
                 <span>04 / PELAMAR</span>

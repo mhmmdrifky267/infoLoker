@@ -68,6 +68,12 @@ Moderasi memerlukan penerapan
 admin melalui publishable key. Halaman `/admin/verifikasi` hanya dapat dibuka oleh user yang tercatat
 di `app_admins`; keputusan disimpan melalui RPC atomik `review_company_verification`.
 
+Manajemen lowongan memerlukan
+`supabase/migrations/20261211040000_create_employer_jobs.sql`. Migrasi ini membuat tabel lowongan
+dengan RLS kepemilikan perusahaan, status draft/moderasi, dan trigger yang mencegah pemilik mengubah
+lowongan langsung menjadi `PUBLISHED`. Hanya service-role/admin trusted yang boleh menerbitkan
+lowongan setelah moderasi.
+
 Perintah lain: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 Font (Newsreader, Plus Jakarta Sans, JetBrains Mono) diambil dari Google Fonts saat build, jadi mesin build perlu akses internet.

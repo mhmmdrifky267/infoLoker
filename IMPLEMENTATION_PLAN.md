@@ -60,6 +60,10 @@ Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/bu
 - [x] Upload dokumen legalitas PDF private; status review PENDING dan tidak dapat disetujui pemilik
 - [ ] Workflow moderator untuk APPROVED/REJECTED dan perubahan tier perusahaan
 - [x] Workflow moderator internal dengan RPC atomik APPROVED/REJECTED dan audit
+- [ ] Terapkan migrasi lowongan dan uji draft/pengajuan moderasi
+- [x] Manajemen lowongan employer: draft, status moderasi, tutup lowongan, dan RLS kepemilikan perusahaan
+- [ ] Terapkan migrasi lowongan dan uji draft/pengajuan moderasi
+- [x] Manajemen lowongan employer: draft, status moderasi, tutup lowongan, dan RLS kepemilikan perusahaan
 - [ ] Manajemen lowongan
 - [ ] Review pelamar
 - [ ] Moderasi, laporan, dan audit log

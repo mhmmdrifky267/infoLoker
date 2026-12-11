@@ -107,6 +107,12 @@
 - **Konsekuensi:** Akun moderator harus didaftarkan manual oleh operator tepercaya. RPC mencatat keputusan dokumen dan status perusahaan atomik, sementara audit aksi pencatatan tetap dilakukan oleh Server Action. Dokumen belum memiliki unduhan privat khusus moderator pada tahap ini.
 - **Status implementasi:** Migrasi moderation dan halaman `/admin/verifikasi` dibuat pada `2026-12-11`; penerapan SQL dan bootstrap admin menyusul.
 
+## ADR-019: Draft dan Moderasi Lowongan Pemberi Kerja (Task 5.4)
+- **Konteks:** Perusahaan memerlukan manajemen lowongan real sebelum modul pencarian dan lamaran dapat terhubung ke data produksi.
+- **Keputusan:** Membuat lowongan pada tabel PostgreSQL dengan status `DRAFT` atau `PENDING_REVIEW`; memperbolehkan pemilik perusahaan terverifikasi membuat/mengubah lowongan miliknya; melarang publikasi langsung dan mengirim pengajuan ke antrean moderasi. Deskripsi disanitasi sisi server dan URL eksternal divalidasi.
+- **Konsekuensi:** Migrasi harus diterapkan sebelum UI aktif. Perusahaan belum terverifikasi mendapat penolakan oleh RLS maupun UX. Tidak ada pencarian publik real atau jurnal keputusan moderator lowongan sampai fase administrasi dilanjutkan.
+- **Status implementasi:** UI dan migrasi manajemen lowongan dibuat pada `2026-12-11`; penerapan dan pengujian RLS menyusul.
+
 ## Log Perubahan Dependensi
 - `2026-12-10`: Inisialisasi proyek dengan Next.js `16.5.1`, React `19.3.1`, Tailwind CSS `4.3.3`, TypeScript `^5`.
 - `2026-12-10`: Tambah devDependency `@tailwindcss/turbopack@4.3.5` (loader Tailwind untuk Turbopack, sesuai dokumentasi Next.js 16), `eslint@^9`, `eslint-config-next@16.5.1`, `@types/*`. Tanpa dependensi runtime tambahan.

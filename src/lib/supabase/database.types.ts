@@ -99,6 +99,30 @@ export type AppAdminRow = {
   created_at: string;
 };
 
+export type JobRow = {
+  id: string;
+  company_id: string;
+  title: string;
+  slug: string;
+  industry_code: string;
+  city_name: string;
+  province_name: string;
+  work_mode: string;
+  employment_type: string;
+  salary_min: number | null;
+  salary_max: number | null;
+  salary_visibility: string;
+  description_sanitized: string;
+  status: string;
+  source_type: string;
+  source_name: string;
+  external_url: string | null;
+  expires_at: string | null;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export interface Database {
   public: {
     Tables: {
@@ -272,6 +296,52 @@ export interface Database {
         };
         Update: {
           created_at?: string;
+        };
+        Relationships: [];
+      };
+      jobs: {
+        Row: JobRow;
+        Insert: {
+          id?: string;
+          company_id: string;
+          title: string;
+          slug: string;
+          industry_code: string;
+          city_name: string;
+          province_name: string;
+          work_mode: string;
+          employment_type: string;
+          salary_min?: number | null;
+          salary_max?: number | null;
+          salary_visibility?: string;
+          description_sanitized: string;
+          status?: string;
+          source_type?: string;
+          source_name: string;
+          external_url?: string | null;
+          expires_at?: string | null;
+          published_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          title?: string;
+          slug?: string;
+          industry_code?: string;
+          city_name?: string;
+          province_name?: string;
+          work_mode?: string;
+          employment_type?: string;
+          salary_min?: number | null;
+          salary_max?: number | null;
+          salary_visibility?: string;
+          description_sanitized?: string;
+          status?: string;
+          source_name?: string;
+          external_url?: string | null;
+          expires_at?: string | null;
+          published_at?: string | null;
+          updated_at?: string;
         };
         Relationships: [];
       };

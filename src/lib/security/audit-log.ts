@@ -8,6 +8,9 @@ export type AuditAction =
   | "APPLY_JOB"
   | "UPLOAD_COMPANY_DOCUMENT"
   | "DELETE_COMPANY_DOCUMENT"
+  | "CREATE_JOB"
+  | "PUBLISH_JOB"
+  | "CLOSE_JOB"
   | "VERIFY_COMPANY"
   | "FLAG_JOB";
 
