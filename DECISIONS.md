@@ -119,6 +119,12 @@
 - **Konsekuensi:** Satu akun dapat memiliki kedua profil; perusahaan hanya aktif setelah `companies.owner_user_id` terisi. Kepemilikan, status verifikasi, dan dashboard employer dipisahkan melalui RLS serta pemeriksaan server. User dapat berpindah mode tanpa login ulang.
 - **Status implementasi:** Penautan mode pelamar/perusahaan ditambahkan pada `2026-12-11`.
 
+## ADR-021: Review Lamaran Employer Berbasis Perusahaan dan Status Terbatas
+- **Konteks:** Employer memerlukan antrean kandidat dan perubahan status tanpa melihat lamaran perusahaan lain atau mengakses CV tanpa hubungan lamaran.
+- **Keputusan:** Menambahkan tautan optional `company_id` dan `employer_job_id` pada lamaran; membuat policy RLS review untuk pemilik perusahaan terverifikasi; menyediakan RPC pembaruan status terbatas; dan memverifikasi lamaran serta kepemilikan perusahaan sebelum mengalirkan CV Clean.
+- **Konsekuensi:** Lamaran dummy tidak memiliki perusahaan real sehingga tidak masuk antrean employer produksi. Lamaran real hanya bisa dikirim dan ditautkan setelah lowongan nyata tersedia melalui migration/connector. Audit pemilik CV mencatat unduh oleh pelamar; akses employer mencatat `VIEW_CV`.
+- **Status implementasi:** UI review, RPC status, and CV access guard dibuat pada `2026-12-11`; migrasi dan pengujian Supabase menyusul penerapan SQL.
+
 ## Log Perubahan Dependensi
 - `2026-12-10`: Inisialisasi proyek dengan Next.js `16.5.1`, React `19.3.1`, Tailwind CSS `4.3.3`, TypeScript `^5`.
 - `2026-12-10`: Tambah devDependency `@tailwindcss/turbopack@4.3.5` (loader Tailwind untuk Turbopack, sesuai dokumentasi Next.js 16), `eslint@^9`, `eslint-config-next@16.5.1`, `@types/*`. Tanpa dependensi runtime tambahan.

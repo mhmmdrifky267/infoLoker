@@ -2725,6 +2725,78 @@ h1, h2, h3 {
   font-size: 10px;
 }
 
+.employer-applications-page {
+  min-height: calc(100dvh - 78px);
+  border-top: 1px solid var(--color-rule);
+  background: #fff;
+  padding-block: 32px 72px;
+}
+
+.employer-applications-list {
+  display: grid;
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper);
+  margin-top: 24px;
+}
+
+.employer-application-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 18px;
+  align-items: center;
+  border-bottom: 1px solid var(--color-rule);
+  background: white;
+  padding: 16px 18px;
+}
+
+.employer-application-row:last-child { border-bottom: 0; }
+.employer-application-row__main { display: grid; gap: 5px; }
+.employer-application-row__job {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  text-transform: uppercase;
+}
+.employer-application-row h2 { margin: 3px 0 0; font-size: 21px; }
+.employer-application-row p {
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: 9px;
+}
+.employer-application-row__main .application-status { justify-self: start; margin-top: 4px; }
+.employer-application-row__actions {
+  display: grid;
+  justify-items: end;
+  gap: 9px;
+}
+.employer-cv-link {
+  border-bottom: 1px solid var(--color-accent);
+  color: var(--color-accent);
+  font-size: 9px;
+  font-weight: 800;
+}
+.employer-application-row__actions form {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) auto;
+  gap: 7px;
+  width: 100%;
+}
+.employer-application-row__actions select {
+  min-height: 36px;
+  border: 1px solid var(--color-rule);
+  background: white;
+  padding: 7px;
+  font-size: 9px;
+}
+.employer-application-row__actions button {
+  border: 1px solid var(--color-accent);
+  background: var(--color-accent);
+  color: white;
+  padding-inline: 9px;
+  font-size: 9px;
+  font-weight: 800;
+}
+
 .application-list {
   display: grid;
   border: 1px solid var(--color-rule);
@@ -2955,6 +3027,8 @@ h1, h2, h3 {
   .moderation-review { border-top: 1px solid var(--color-rule); border-left: 0; padding-left: 0; padding-top: 12px; }
   .employer-jobs-layout { grid-template-columns: 1fr; }
   .employer-job-form { order: -1; }
+  .employer-application-row { grid-template-columns: 1fr; }
+  .employer-application-row__actions { justify-items: start; }
 }
 
 @media (max-width: 420px) {

@@ -74,6 +74,12 @@ Moderasi memerlukan penerapan
 admin melalui publishable key. Halaman `/admin/verifikasi` hanya dapat dibuka oleh user yang tercatat
 di `app_admins`; keputusan disimpan melalui RPC atomik `review_company_verification`.
 
+Review lamaran memerlukan
+`supabase/migrations/20261211050000_create_employer_application_review.sql`. Migrasi menautkan lamaran
+ke perusahaan/lowongan saat lamaran real tersedia, memberi employer hanya akses baca/status pada
+lamaran miliknya, dan menyediakan RPC pembaruan status. Lamaran dummy tidak memiliki perusahaan
+real dan harus tetap terlabel sebagai contoh; mereka tidak masuk antrean employer produksi.
+
 Manajemen lowongan memerlukan
 `supabase/migrations/20261211040000_create_employer_jobs.sql`. Migrasi ini membuat tabel lowongan
 dengan RLS kepemilikan perusahaan, status draft/moderasi, dan trigger yang mencegah pemilik mengubah

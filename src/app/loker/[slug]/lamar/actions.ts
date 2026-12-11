@@ -73,6 +73,13 @@ export async function submitApplication(formData: FormData): Promise<void> {
   }
 
   const applicationId = randomUUID();
+  const { data: employerJob } = await supabase
+    .from("jobs")
+    .select("id, company_id")
+    .eq("slug", job.slug)
+    .eq("status", "PUBLISHED")
+    .maybeSingle();
+
   const { error: insertError } = await supabase.from("applications").insert({
     id: applicationId,
     applicant_id: applicantId,
@@ -88,6 +95,8 @@ export async function submitApplication(formData: FormData): Promise<void> {
     cover_note_encrypted: coverNoteEncrypted,
     screening_answers_encrypted: null,
     status: "SUBMITTED",
+    company_id: employerJob?.company_id ?? null,
+    employer_job_id: employerJob?.id ?? null,
   });
 
   if (insertError) {

@@ -89,7 +89,7 @@ export default async function CompanyDashboardPage() {
                 <span>04 / PELAMAR</span>
                 <h2>Review lamaran</h2>
                 <p>Akses CV hanya untuk lamaran milik lowongan perusahaan yang telah terverifikasi.</p>
-                <span className="company-coming">Segera tersedia</span>
+                <Link href="/dashboard/perusahaan/lamaran">Lihat lamaran masuk →</Link>
               </article>
             </div>
           )}

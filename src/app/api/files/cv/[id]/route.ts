@@ -35,6 +35,44 @@ export async function GET(
     return jsonError("Autentikasi diperlukan.", 401);
   }
 
+  const applicationId = new URL(request.url).searchParams.get("applicationId");
+  let ownerOnly = true;
+  if (applicationId) {
+    if (!/^[0-9a-f-]{36}$/i.test(applicationId)) {
+      return jsonError("Lamaran tidak valid.", 404);
+    }
+
+    const { data: application, error: applicationError } = await supabase
+      .from("applications")
+      .select("id, company_id, cv_document_id")
+      .eq("id", applicationId)
+      .eq("cv_document_id", id)
+      .maybeSingle();
+
+    if (applicationError) {
+      return jsonError("Lamaran gagal dimuat.", 500);
+    }
+    if (!application?.company_id) {
+      return jsonError("Lamaran bukan milik perusahaan terverifikasi.", 403);
+    }
+
+    const { data: company, error: companyError } = await supabase
+      .from("companies")
+      .select("owner_user_id, verification_tier")
+      .eq("id", application.company_id)
+      .maybeSingle();
+
+    if (
+      companyError ||
+      !company ||
+      company.owner_user_id !== userId ||
+      !company.verification_tier.startsWith("VERIFIED_")
+    ) {
+      return jsonError("Akses CV perusahaan tidak diizinkan.", 403);
+    }
+    ownerOnly = false;
+  }
+
   const { data: document, error: lookupError } = await supabase
     .from("cv_documents")
     .select("id, storage_key, original_filename_encrypted, virus_scan_status")
@@ -67,7 +105,7 @@ export async function GET(
   try {
     await recordSupabaseAudit(supabase, {
       actorUserId: userId,
-      action: "DOWNLOAD_CV",
+      action: ownerOnly ? "DOWNLOAD_CV" : "VIEW_CV",
       targetType: "cv_document",
       targetId: id,
       ...requestInfo,
@@ -76,11 +114,14 @@ export async function GET(
     return jsonError("Akses CV tidak dapat dicatat.", 500);
   }
 
-  const filename = decryptPii(
-    document.original_filename_encrypted,
-    loadPiiKey(),
-    userId,
-  );
+  let filename = "cv.pdf";
+  if (ownerOnly) {
+    filename = decryptPii(
+      document.original_filename_encrypted,
+      loadPiiKey(),
+      userId,
+    );
+  }
   const content = new Uint8Array(await file.arrayBuffer());
 
   return new Response(content, {

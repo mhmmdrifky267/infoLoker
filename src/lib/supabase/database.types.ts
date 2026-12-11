@@ -58,6 +58,8 @@ export type ApplicationRow = {
   status: string;
   applied_at: string;
   updated_at: string;
+  company_id: string | null;
+  employer_job_id: string | null;
 };
 
 export type CompanyRow = {
@@ -220,10 +222,14 @@ export interface Database {
           status?: string;
           applied_at?: string;
           updated_at?: string;
+          company_id?: string | null;
+          employer_job_id?: string | null;
         };
         Update: {
           status?: string;
           updated_at?: string;
+          company_id?: string | null;
+          employer_job_id?: string | null;
         };
         Relationships: [];
       };
@@ -357,6 +363,13 @@ export interface Database {
           document_id: string;
           decision: string;
           note?: string | null;
+        };
+        Returns: undefined;
+      };
+      update_application_status: {
+        Args: {
+          application_id: string;
+          next_status: string;
         };
         Returns: undefined;
       };
