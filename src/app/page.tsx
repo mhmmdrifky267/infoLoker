@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { HomeJobSearch } from "@/components/jobs/home-job-search";
 
 const featuredJobs = [
   {
@@ -34,11 +35,17 @@ const featuredJobs = [
 
 const industries = [
   ["Teknologi", "1.284 lowongan"],
-  ["Manufaktur", "986 lowongan"],
+  ["Manufaktur & Otomotif", "986 lowongan"],
   ["Pemerintahan", "742 lowongan"],
   ["Kesehatan", "615 lowongan"],
   ["Retail & UMKM", "892 lowongan"],
   ["Konstruksi", "468 lowongan"],
+  ["Keuangan", "354 lowongan"],
+  ["Pendidikan", "431 lowongan"],
+  ["Pariwisata", "286 lowongan"],
+  ["Pertanian", "298 lowongan"],
+  ["Energi", "221 lowongan"],
+  ["Pelayanan Publik", "312 lowongan"],
 ];
 
 export default function HomePage() {
@@ -56,26 +63,7 @@ export default function HomePage() {
                 dengan status verifikasi yang dapat diperiksa.
               </p>
 
-              <form className="job-search" action="/loker" method="get" role="search">
-                <label className="search-field">
-                  <span className="search-field__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
-                  </span>
-                  <span className="sr-only">Posisi atau perusahaan</span>
-                  <input name="q" placeholder="Posisi atau perusahaan" />
-                </label>
-                <label className="search-field search-field--location">
-                  <span className="search-field__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
-                  </span>
-                  <span className="sr-only">Lokasi</span>
-                  <input name="lokasi" placeholder="Kota atau provinsi" />
-                </label>
-                <button className="button button--search" type="submit">
-                  Cari Lowongan
-                  <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 10h11M11 5l5 5-5 5" /></svg>
-                </button>
-              </form>
+              <HomeJobSearch />
 
               <div className="popular-searches" aria-label="Pencarian populer">
                 <span>Pencarian populer:</span>
@@ -166,7 +154,7 @@ export default function HomePage() {
               <p className="eyebrow eyebrow--plain">Jelajahi kesempatan</p>
               <h2>Bidang kerja<br />di seluruh Indonesia</h2>
               <p>Dari industri nasional hingga usaha lokal, temukan peran yang sesuai dengan kualifikasi Anda.</p>
-              <Link className="button button--outline" href="#semua-bidang">Lihat semua bidang <span>→</span></Link>
+              <Link className="button button--outline" href="/loker">Lihat semua bidang <span>→</span></Link>
             </div>
             <div className="industry-list">
               {industries.map(([name, count], index) => (

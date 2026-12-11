@@ -17,6 +17,8 @@ export interface Job {
   readonly slug: string;
   readonly industryCode: string;
   readonly cityCode: string;
+  readonly districtCode?: string;
+  readonly districtName?: string;
   readonly provinceCode: string;
   readonly workMode: WorkMode;
   readonly employmentType: EmploymentType;

@@ -4,10 +4,15 @@ import { SiteHeader } from "@/components/layout/site-header";
 import {
   dummyJobs,
   employmentLabels,
-  jobIndustries,
-  jobProvinces,
   workModeLabels,
 } from "@/lib/data/dummy-jobs";
+import { LiveJobFilters, type JobFilterValues } from "@/components/jobs/live-job-filters";
+import {
+  getRegencyName,
+  indonesiaProvinces,
+  indonesiaRegencies,
+} from "@/lib/data/indonesia-regions";
+import { normalizeSearchText } from "@/lib/data/search-suggestions";
 import type { EmploymentType, WorkMode } from "@/types/job";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
@@ -35,26 +40,74 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
   const query = getFirst(params.q).trim();
   const location = getFirst(params.lokasi).trim();
   const province = getFirst(params.provinsi);
+  const regencyCode = getFirst(params.kabupaten);
+  const regencyText = regencyCode
+    ? getRegencyName(regencyCode) ?? ""
+    : getFirst(params.kabupaten_q).trim();
+  const districtCode = getFirst(params.kecamatan);
+  const districtText = getFirst(params.kecamatan_q).trim();
   const industry = getFirst(params.industri);
   const employment = getFirst(params.tipe) as EmploymentType | "";
   const workMode = getFirst(params.mode) as WorkMode | "";
-  const minimumSalary = Number(getFirst(params.gaji_min) || 0);
+  const requestedMinimumSalary = Number(getFirst(params.gaji_min) || 0);
+  const minimumSalary = Number.isFinite(requestedMinimumSalary) ? requestedMinimumSalary : 0;
+  const normalizedLocation = normalizeSearchText(location);
+  const locationProvince = indonesiaProvinces.find(
+    (item) => normalizeSearchText(item.name) === normalizedLocation,
+  );
+  const locationRegency = indonesiaRegencies.find(
+    (item) => normalizeSearchText(item.name) === normalizedLocation,
+  );
+  const initialValues: JobFilterValues = {
+    query,
+    location,
+    provinceCode: province,
+    regencyCode,
+    regencyText,
+    districtCode,
+    districtText,
+    industry,
+    employment,
+    workMode,
+    minimumSalary: minimumSalary > 0 ? String(minimumSalary) : "",
+  };
 
   const filteredJobs = dummyJobs.filter((job) => {
-    const searchable = `${job.title} ${job.companyName} ${job.locationLabel}`.toLowerCase();
-    const matchesQuery = !query || searchable.includes(query.toLowerCase());
-    const matchesLocation = !location || job.locationLabel.toLowerCase().includes(location.toLowerCase());
+    const searchable = normalizeSearchText(
+      `${job.title} ${job.companyName} ${job.industryLabel} ${job.locationLabel}`,
+    );
+    const normalizedQuery = normalizeSearchText(query);
+    const normalizedRegencyText = normalizeSearchText(regencyText);
+    const normalizedDistrictText = normalizeSearchText(districtText);
+    const matchesQuery = !normalizedQuery || searchable.includes(normalizedQuery);
+    const matchesLocation = !normalizedLocation ||
+      (locationProvince
+        ? job.provinceCode === locationProvince.id
+        : locationRegency
+          ? job.cityCode === locationRegency.id
+          : normalizeSearchText(job.locationLabel).includes(normalizedLocation));
     const matchesProvince = !province || job.provinceCode === province;
+    const matchesRegency = !regencyCode || job.cityCode === regencyCode;
+    const jobRegencyName = getRegencyName(job.cityCode) ?? "";
+    const matchesRegencyText = !normalizedRegencyText ||
+      normalizeSearchText(`${jobRegencyName} ${job.locationLabel}`).includes(normalizedRegencyText);
+    const matchesDistrict = !districtCode || job.districtCode === districtCode;
+    const matchesDistrictText = !normalizedDistrictText ||
+      normalizeSearchText(`${job.districtName ?? ""} ${job.locationLabel}`).includes(normalizedDistrictText);
     const matchesIndustry = !industry || job.industryLabel === industry;
     const matchesEmployment = !employment || job.employmentType === employment;
     const matchesWorkMode = !workMode || job.workMode === workMode;
     const matchesSalary = minimumSalary <= 0 || (job.salaryMin ?? 0) >= minimumSalary;
 
-    return matchesQuery && matchesLocation && matchesProvince && matchesIndustry &&
+    return matchesQuery && matchesLocation && matchesProvince && matchesRegency &&
+      matchesRegencyText && matchesDistrict && matchesDistrictText && matchesIndustry &&
       matchesEmployment && matchesWorkMode && matchesSalary;
   });
 
-  const hasFilters = Boolean(query || location || province || industry || employment || workMode || minimumSalary);
+  const hasFilters = Boolean(
+    query || location || province || regencyCode || regencyText || districtCode ||
+    districtText || industry || employment || workMode || minimumSalary,
+  );
 
   return (
     <>
@@ -74,69 +127,13 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
               <h2>Filter</h2>
               {hasFilters && <Link href="/loker">Reset</Link>}
             </div>
-            <form action="/loker" method="get" className="filter-form">
-              <label>
-                <span>Posisi atau perusahaan</span>
-                <input name="q" defaultValue={query} placeholder="Contoh: teknisi" />
-              </label>
-              <label>
-                <span>Kota atau lokasi</span>
-                <input name="lokasi" defaultValue={location} placeholder="Contoh: Bandung" />
-              </label>
-              <label>
-                <span>Provinsi</span>
-                <select name="provinsi" defaultValue={province}>
-                  <option value="">Semua provinsi</option>
-                  {jobProvinces.map(([code, name]) => (
-                    <option value={code} key={code}>{name}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <span>Bidang industri</span>
-                <select name="industri" defaultValue={industry}>
-                  <option value="">Semua bidang</option>
-                  {jobIndustries.map((name) => (
-                    <option value={name} key={name}>{name}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <span>Tipe kerja</span>
-                <select name="tipe" defaultValue={employment}>
-                  <option value="">Semua tipe</option>
-                  {(Object.keys(employmentLabels) as EmploymentType[]).map((code) => (
-                    <option value={code} key={code}>{employmentLabels[code]}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <span>Mode kerja</span>
-                <select name="mode" defaultValue={workMode}>
-                  <option value="">Semua mode</option>
-                  {(Object.keys(workModeLabels) as WorkMode[]).map((code) => (
-                    <option value={code} key={code}>{workModeLabels[code]}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <span>Gaji minimum per bulan</span>
-                <select name="gaji_min" defaultValue={minimumSalary ? String(minimumSalary) : ""}>
-                  <option value="">Tanpa batas</option>
-                  <option value="3000000">Rp 3 juta</option>
-                  <option value="5000000">Rp 5 juta</option>
-                  <option value="7000000">Rp 7 juta</option>
-                  <option value="9000000">Rp 9 juta</option>
-                </select>
-              </label>
-              <button className="button button--accent filter-submit" type="submit">Terapkan Filter</button>
-            </form>
+            <LiveJobFilters initialValues={initialValues} />
           </aside>
 
           <section className="jobs-results" aria-live="polite">
             <div className="results-heading">
               <p><strong>{filteredJobs.length}</strong> lowongan ditemukan</p>
-              <span>Urutan: Paling relevan</span>
+              <span>{indonesiaRegencies.length} kabupaten/kota tercakup</span>
             </div>
 
             {filteredJobs.length === 0 ? (
@@ -149,14 +146,18 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
             ) : (
               <div className="result-list">
                 {filteredJobs.map((job) => (
-                  <article className="result-card" key={job.id}>
+                  <article className={`result-card${job.status === "CLOSED" ? " result-card--closed" : ""}`} key={job.id}>
                     <div className="result-card__company">
                       {job.companyInitials}
                     </div>
                     <div className="result-card__body">
                       <div className="result-card__top">
                         <span className="verified-badge"><b>✓</b>{job.verificationLabel}</span>
-                        <time>{job.postedLabel}</time>
+                        {job.status === "CLOSED" ? (
+                          <span className="result-card__closed">Rekrutmen berakhir</span>
+                        ) : (
+                          <time>{job.postedLabel}</time>
+                        )}
                       </div>
                       <h2>{job.title}</h2>
                       <p className="result-card__company-name">{job.companyName}</p>

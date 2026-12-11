@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { dummyJobs } from "@/lib/data/dummy-jobs";
 import { decryptPii, loadPiiKey } from "@/lib/security/pii-crypto";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -19,6 +20,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 const errorMessages: Record<string, string> = {
+  "closed": "Rekrutmen untuk lowongan ini telah berakhir.",
   "invalid-input": "Periksa nama, email, nomor WhatsApp, kota, dan catatan lamaran.",
   "cv-unavailable": "CV belum dapat dimuat. Periksa migrasi atau koneksi, lalu coba lagi.",
   "cv-not-clean": "Pilih CV yang sudah berstatus lolos pemindaian.",
@@ -34,6 +36,32 @@ export default async function ApplyJobPage({ params, searchParams }: PageProps) 
   const query = await searchParams;
   const job = dummyJobs.find((item) => item.slug === slug);
   if (!job) notFound();
+
+  if (job.status === "CLOSED") {
+    return (
+      <>
+        <SiteHeader />
+        <main className="apply-page">
+          <div className="shell apply-shell">
+            <nav className="apply-breadcrumb" aria-label="Breadcrumb">
+              <Link href="/loker">Lowongan</Link>
+              <span>/</span>
+              <Link href={`/loker/${job.slug}`}>{job.title}</Link>
+              <span>/</span>
+              <span>Lamaran</span>
+            </nav>
+            <p className="auth-message auth-message--error" role="status">
+              Rekrutmen untuk lowongan ini telah berakhir dan tidak menerima lamaran baru.
+            </p>
+            <Link className="button button--outline" href={`/loker/${job.slug}`}>
+              Kembali ke detail lowongan
+            </Link>
+          </div>
+        </main>
+        <SiteFooter />
+      </>
+    );
+  }
 
   const supabase = await createSupabaseServerClient();
   const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();

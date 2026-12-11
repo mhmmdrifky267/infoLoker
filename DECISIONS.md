@@ -27,10 +27,10 @@
 - **Keputusan:** Menggunakan `node:crypto` bawaan Node.js untuk `encryptPii`/`decryptPii` (dengan AAD opsional dan format berversi `v1`), HMAC-SHA256 berbatas TTL maks 300 detik untuk token unduhan CV, validasi *magic bytes* `%PDF-` plus penolakan aksi PDF berbahaya (`/JavaScript`, `/Launch`, `/OpenAction`, `/EmbeddedFile`), sanitasi HTML whitelist sisi server, serta penolakan eksplisit field KTP/KK/perbankan pada `validateApplicationInput`.
 - **Konsekuensi:** Dependensi `package.json` tetap ramping, dan seluruh kontrol keamanan inti dapat diuji langsung secara unit test sebelum rute API dan database ditambahkan.
 
-## ADR-006: Master Data Wilayah Kemendagri & Referensi UMP/UMK 2025 (Task 2.1)
-- **Konteks:** Filter wilayah nasional dan indikator kelayakan gaji memerlukan kode Kemendagri yang valid serta angka upah minimum yang akurat tanpa mengarang data kabupaten yang belum terverifikasi.
-- **Keputusan:** Menyimpan seluruh 38 provinsi resmi (`11`–`96`), seluruh 38 UMP 2025 resmi (Permenaker No. 16 Tahun 2024), serta katalog kota/kabupaten utama & UMK 2025 yang telah diverifikasi, disertai helper `UMP_FALLBACK` otomatis dan `isValidKemendagriCityFormat` agar perluasan ke 514 kabupaten/kota dapat dilakukan melalui impor data resmi tanpa mengubah kontrak API.
-- **Konsekuensi:** Setiap angka UMP/UMK dan kode wilayah dalam kode dapat dipertanggungjawabkan keakuratannya, dan adapter eksternal (Task 2.2) dapat langsung melakukan normalisasi wilayah dan industri.
+## ADR-006: Master Wilayah Kemendagri & Referensi Upah Terverifikasi (Task 2.1 / Tahap 3)
+- **Konteks:** Filter wilayah dan pembanding gaji membutuhkan kode wilayah yang konsisten serta angka UMP/UMK yang bersumber dari keputusan pemerintah, bukan estimasi atau angka yang belum diverifikasi.
+- **Keputusan:** Data wilayah Indonesia disimpan lokal dengan kode Kemendagri. Pembanding gaji menggunakan snapshot 2026 yang menyimpan kode kota/provinsi, jenis upah, nominal bulanan, nomor keputusan, dan tautan sumber pemerintah. UMK kota diprioritaskan; UMP provinsi hanya dipakai jika data UMK kota tidak tersedia. Perbandingan dibatasi pada gaji bulanan full-time/kontrak; pekerjaan harian, paruh waktu, magang, atau tanpa gaji bulanan tidak dibandingkan.
+- **Konsekuensi:** Snapshot upah hanya mencakup wilayah yang sudah memiliki referensi terverifikasi; data yang belum tersedia tidak diestimasi dan antarmuka menyatakannya secara eksplisit. Hasil pembanding adalah informasi, bukan penilaian kepatuhan hukum.
 
 ## ADR-007: Lapisan Agregasi Adapter Pattern & Deduplikasi Berbasis Trust (Task 2.2)
 - **Konteks:** Lowongan dari SIAPkerja/Kemnaker, portal karier BUMN, dan Disnaker/UMKM memiliki skema JSON berbeda, berpotensi duplikat, dan berisiko mengandung markup HTML tidak tepercaya maupun URL tidak aman.

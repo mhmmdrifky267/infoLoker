@@ -1,9 +1,11 @@
 # IMPLEMENTATION_PLAN.md - Rencana Implementasi Bertahap
 
 ## Prinsip Eksekusi
+
 Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/build, lalu melanjutkan ke tahap berikutnya.
 
 ## Tahap 0 - Fondasi
+
 - [x] Struktur `src/` dan alias `@/*`
 - [x] TypeScript strict
 - [x] Header keamanan dan CSP berbasis nonce
@@ -13,6 +15,7 @@ Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/bu
 - [x] Lapisan adapter dan deduplikasi lowongan
 
 ## Tahap 1 - Landing Page
+
 - [x] Header dan navigasi publik
 - [x] Hero pencarian lowongan
 - [x] Ringkasan perlindungan pelamar
@@ -21,25 +24,29 @@ Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/bu
 - [x] Daftar bidang kerja
 - [x] Ajakan bagi pemberi kerja
 - [x] Footer
-- [ ] Visual regression dan pengujian lintas viewport
+- [x] Pemeriksaan visual beranda pada desktop, tablet, dan mobile tanpa overflow horizontal
 
 ## Tahap 2 - Eksplorasi dan Pencarian
+
 - [x] Route `/loker`
 - [x] Pencarian berdasarkan judul dan lokasi
 - [x] Filter provinsi, industri, gaji minimum, tipe kerja, dan mode kerja
-- [ ] Filter kabupaten/kota dan kecamatan dengan data wilayah lengkap
+- [x] Filter provinsi, kabupaten/kota, dan kecamatan dengan autocomplete data wilayah Indonesia
 - [x] State pencarian berbasis URL
 - [x] State kosong, loading, dan error
+- [x] Dataset dummy nasional lintas 38 provinsi, tipe kerja, mode kerja, industri, dan status rekrutmen
 
 ## Tahap 3 - Detail Lowongan
+
 - [x] Route `/loker/[slug]`
 - [x] Header perusahaan dan badge verifikasi
 - [x] Transparansi gaji
-- [ ] Pembanding gaji UMK/UMP daerah
+- [x] Pembanding gaji UMK/UMP daerah untuk lowongan bulanan dengan referensi resmi 2026 yang tersedia
 - [x] Sumber dan placeholder tautan asli
 - [x] Indikator keamanan serta pelaporan
 
 ## Tahap 4 - Autentikasi dan Pelamar
+
 - [x] Registrasi dan login
 - [x] Supabase Auth dan SSR cookie session foundation
 - [x] RLS profile schema
@@ -54,6 +61,7 @@ Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/bu
 - [x] Application tracker dengan status awal SUBMITTED dan riwayat pelamar
 
 ### Model Akun Dua Peran
+
 - [x] Satu akun Supabase dipakai untuk pelamar dan pemberi kerja
 - [x] Tidak ada registrasi akun terpisah atau pemilihan role yang mengubah identitas login
 - [x] Profil pelamar dan profil perusahaan disimpan terpisah pada tabel yang sama milik `auth.uid()`
@@ -61,6 +69,7 @@ Mengerjakan satu tahap spesifik dalam satu sesi, memverifikasi lint/typecheck/bu
 - [x] Otorisasi perusahaan tetap berbasis kepemilikan perusahaan dan status verifikasi
 
 ## Tahap 5 - Employer dan Admin
+
 - [ ] Jalankan migrasi perusahaan dan uji registrasi employer
 - [x] Registrasi perusahaan dasar dengan status UNVERIFIED dan NIB/NPWP sebagai hash
 - [ ] Terapkan migrasi dokumen verifikasi dan uji antrean private

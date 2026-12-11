@@ -97,3 +97,6 @@ Font (Newsreader, Plus Jakarta Sans, JetBrains Mono) diambil dari Google Fonts s
 ## Dokumentasi
 
 `PRD.md` (produk), `ARCHITECTURE.md` (arsitektur & keamanan), `CLAUDE.md` (panduan pengembangan), `DECISIONS.md` (catatan keputusan).
+
+Snapshot data wilayah administratif dan atribusi lisensinya dicatat di
+[`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md).

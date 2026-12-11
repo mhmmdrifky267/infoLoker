@@ -8,6 +8,7 @@ import {
   employmentLabels,
   workModeLabels,
 } from "@/lib/data/dummy-jobs";
+import { compareMonthlySalaryToMinimumWage } from "@/lib/data/minimum-wages";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -55,6 +56,14 @@ export default async function JobDetailPage({ params }: PageProps) {
   }
 
   const isOfficialSource = job.sourceType === "EXTERNAL_API";
+  const isClosed = job.status === "CLOSED";
+  const salaryComparison = compareMonthlySalaryToMinimumWage({
+    employmentType: job.employmentType,
+    salaryMin: job.salaryMin,
+    salaryMax: job.salaryMax,
+    cityCode: job.cityCode,
+    provinceCode: job.provinceCode,
+  });
 
   return (
     <>
@@ -81,7 +90,11 @@ export default async function JobDetailPage({ params }: PageProps) {
               </div>
             </div>
             <div className="job-detail-hero__action">
-              <Link className="button button--accent" href={`/loker/${job.slug}/lamar`}>Lamar Sekarang</Link>
+              {isClosed ? (
+                <button className="button button--disabled" type="button" disabled>Rekrutmen Berakhir</button>
+              ) : (
+                <Link className="button button--accent" href={`/loker/${job.slug}/lamar`}>Lamar Sekarang</Link>
+              )}
               <button className="save-job-button" type="button" aria-label="Simpan lowongan">
                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3Z" /></svg>
                 Simpan
@@ -92,6 +105,17 @@ export default async function JobDetailPage({ params }: PageProps) {
 
         <div className="shell job-detail-layout">
           <article className="job-detail-content">
+            {isClosed && (
+              <section className="detail-section detail-recruitment-ended" role="status">
+                <strong>Rekrutmen telah berakhir</strong>
+                <p>
+                  Lowongan ini tidak lagi menerima lamaran
+                  {job.expiresAt
+                    ? ` sejak ${new Intl.DateTimeFormat("id-ID", { dateStyle: "long" }).format(new Date(job.expiresAt))}.`
+                    : "."}
+                </p>
+              </section>
+            )}
             <section className="detail-section detail-summary">
               <dl>
                 <div>
@@ -111,6 +135,45 @@ export default async function JobDetailPage({ params }: PageProps) {
                   <dd>{job.postedLabel}</dd>
                 </div>
               </dl>
+            </section>
+
+            <section className="detail-section detail-wage-benchmark" aria-labelledby="wage-benchmark-title">
+              <h2 id="wage-benchmark-title">Pembanding upah minimum daerah</h2>
+              {salaryComparison.status === "NOT_COMPARABLE" ? (
+                <p>
+                  Pembanding tidak ditampilkan untuk tipe kerja ini karena periode gajinya
+                  tidak dapat disamakan secara andal dengan upah bulanan.
+                </p>
+              ) : salaryComparison.status === "NO_SALARY" ? (
+                <p>Informasi gaji bulanan tidak tersedia untuk dibandingkan.</p>
+              ) : salaryComparison.status === "NO_REFERENCE" ? (
+                <p>Referensi UMK/UMP 2026 terverifikasi belum tersedia untuk wilayah ini.</p>
+              ) : (
+                <>
+                  <p className={`wage-benchmark__result wage-benchmark__result--${salaryComparison.status.toLowerCase()}`}>
+                    {salaryComparison.status === "BELOW"
+                      ? "Rentang gaji yang dicantumkan berada di bawah"
+                      : salaryComparison.status === "AT_OR_ABOVE"
+                        ? "Rentang gaji yang dicantumkan setidaknya setara dengan"
+                        : "Rentang gaji yang dicantumkan mencakup nilai di bawah dan di atas"}{" "}
+                    referensi {salaryComparison.reference.type} {salaryComparison.reference.year} sebesar{" "}
+                    <strong>
+                      Rp {salaryComparison.reference.monthlyAmount.toLocaleString("id-ID")} / bulan
+                    </strong>
+                    .
+                  </p>
+                  <p className="wage-benchmark__source">
+                    Dasar: {salaryComparison.reference.decree}.{" "}
+                    <a href={salaryComparison.reference.sourceUrl} rel="noopener noreferrer" target="_blank">
+                      Lihat sumber resmi
+                    </a>
+                  </p>
+                  <p className="wage-benchmark__disclaimer">
+                    Ini hanya pembanding berdasarkan gaji yang dicantumkan, bukan penilaian
+                    kepatuhan hukum atau jaminan besaran upah yang diterima.
+                  </p>
+                </>
+              )}
             </section>
 
             <section className="detail-section">

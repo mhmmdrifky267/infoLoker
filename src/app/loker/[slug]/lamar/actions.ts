@@ -31,6 +31,10 @@ export async function submitApplication(formData: FormData): Promise<void> {
     redirect(jobSlug ? `/loker/${jobSlug}/lamar?error=invalid-input` : "/loker");
   }
 
+  if (job.status === "CLOSED") {
+    redirect(`/loker/${job.slug}/lamar?error=closed`);
+  }
+
   const rawInput = {
     jobId: job.id,
     fullName: text(formData, "fullName"),
